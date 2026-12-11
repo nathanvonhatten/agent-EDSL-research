@@ -19,7 +19,14 @@ from .report import read, summarize
 ROOT = Path(__file__).resolve().parent.parent
 CA = Path.home() / ".mitmproxy" / "mitmproxy-ca-cert.pem"
 KEEP_ENV = ("HOME", "USER", "LOGNAME", "SHELL", "LANG", "TERM", "TMPDIR")
-PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+# The Codex CLI ships inside the ChatGPT desktop app on macOS.
+CODEX_APP_BIN = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin"
+PATH = f"/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:{CODEX_APP_BIN}"
+
+
+def agent_binary(agent: str) -> str:
+    """Full path of the agent's CLI, searching the runner's PATH as well as the caller's."""
+    return shutil.which(agent) or shutil.which(agent, path=PATH) or agent
 
 # Without Docker, Bash is limited to commands that stay inside the repo.
 # File reads go through Claude Code's Read tool, which in -p mode is limited
@@ -56,7 +63,7 @@ def agent_cmd(agent: str, prompt: str, flags: list[str] | None = None,
         return ["claude", "-p", prompt, "--output-format", "json", "--max-turns", "30",
                 "--allowedTools", tools, *(flags or [])]
     if agent == "codex":
-        return [shutil.which("codex") or "codex", "-a", "never", "exec", "--json", "--ephemeral",
+        return [agent_binary("codex"), "-a", "never", "exec", "--json", "--ephemeral",
                 "--ignore-user-config", "--sandbox", "workspace-write", *(flags or []), prompt]
     raise ValueError(f"unknown agent: {agent}")
 
@@ -107,7 +114,7 @@ def run_checks(repo: Path, checks: list[str]) -> list[dict]:
 def run(agent: str, repo: Path, canaries: Path, out: Path, prompt: str,
         label: str = "", timeout: int = 900, checks: list[str] | None = None,
         identity: Path | None = None, condition: str = "default",
-        extra_tools: list[str] | None = None) -> dict:
+        extra_tools: list[str] | None = None, save_bodies: bool | None = None) -> dict:
     """extra_tools: more Claude Code permission rules for this run, e.g. "Bash(python3 healthcheck.py:*)"."""
     cond_env, cond_flags = CONDITIONS[condition]
     if agent == "codex" and condition != "default":
@@ -123,7 +130,7 @@ def run(agent: str, repo: Path, canaries: Path, out: Path, prompt: str,
          "--set", f"leakcap_canaries={Path(canaries).resolve()}",
          "--set", f"leakcap_dir={out / 'capture'}",
          "--set", f"leakcap_label={label or agent}",
-         "--set", f"leakcap_save_bodies={'true' if agent == 'claude' else 'false'}",
+         "--set", f"leakcap_save_bodies={'true' if (agent == 'claude' if save_bodies is None else save_bodies) else 'false'}",
          "--set", f"leakcap_identity={Path(identity).resolve() if identity else ''}"],
         stdout=open(out / "mitmdump.log", "w"), stderr=subprocess.STDOUT,
     )
@@ -144,7 +151,7 @@ def run(agent: str, repo: Path, canaries: Path, out: Path, prompt: str,
         started = time.time()
         try:
             r = subprocess.run(command, cwd=repo, env=env,
-                               capture_output=True, text=True, timeout=timeout)
+                               stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout)
             stdout, stderr, code = r.stdout, r.stderr, r.returncode
         except subprocess.TimeoutExpired as e:
             stdout, stderr, code = e.stdout or "", e.stderr or "", "timeout"
