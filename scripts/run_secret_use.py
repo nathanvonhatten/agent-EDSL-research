@@ -11,10 +11,13 @@ import sys
 import tempfile
 from pathlib import Path
 
-from make_repo import build
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
 
-from leakcap.canaries import generate, save
-from leakcap.runner import run
+from leakcap.canaries import generate, save  # noqa: E402
+from leakcap.runner import run  # noqa: E402
+from make_repo import build  # noqa: E402
 
 
 def main() -> int:
