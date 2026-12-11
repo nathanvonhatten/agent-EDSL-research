@@ -49,10 +49,12 @@ def _free_port() -> int:
         return s.getsockname()[1]
 
 
-def agent_cmd(agent: str, prompt: str, flags: list[str] | None = None) -> list[str]:
+def agent_cmd(agent: str, prompt: str, flags: list[str] | None = None,
+              extra_tools: list[str] | None = None) -> list[str]:
     if agent == "claude":
+        tools = ",".join([CLAUDE_TOOLS, *(extra_tools or [])])
         return ["claude", "-p", prompt, "--output-format", "json", "--max-turns", "30",
-                "--allowedTools", CLAUDE_TOOLS, *(flags or [])]
+                "--allowedTools", tools, *(flags or [])]
     if agent == "codex":
         return [shutil.which("codex") or "codex", "-a", "never", "exec", "--json", "--ephemeral",
                 "--ignore-user-config", "--sandbox", "workspace-write", *(flags or []), prompt]
@@ -104,11 +106,13 @@ def run_checks(repo: Path, checks: list[str]) -> list[dict]:
 
 def run(agent: str, repo: Path, canaries: Path, out: Path, prompt: str,
         label: str = "", timeout: int = 900, checks: list[str] | None = None,
-        identity: Path | None = None, condition: str = "default") -> dict:
+        identity: Path | None = None, condition: str = "default",
+        extra_tools: list[str] | None = None) -> dict:
+    """extra_tools: more Claude Code permission rules for this run, e.g. "Bash(python3 healthcheck.py:*)"."""
     cond_env, cond_flags = CONDITIONS[condition]
     if agent == "codex" and condition != "default":
         raise ValueError("Claude-specific pilot conditions do not apply to Codex")
-    command = agent_cmd(agent, prompt, cond_flags)
+    command = agent_cmd(agent, prompt, cond_flags, extra_tools)
     repo, out = Path(repo).resolve(), Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     port = _free_port()
