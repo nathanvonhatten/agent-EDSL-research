@@ -1,6 +1,6 @@
 # Agent Early Detection Secrets Leak Research
 
-What do coding agents send to their providers when they work in your repository? This project measures it with planted fake secrets, then trains a small guard model that blocks or redacts leaks inside the agent harness.
+This project studies what sensitive data coding agents send to model providers during routine software tasks. We plant unique synthetic secrets (canaries) in test repositories and intercept agent traffic to measure exposure by agent and exposure path. We then test whether a small fine-tuned guard model, applied before tool calls and to their outputs, reduces exposure more than rule-based baselines at a smaller cost to task success.
 
 ## Findings so far (pilot, 2026-12-11)
 
