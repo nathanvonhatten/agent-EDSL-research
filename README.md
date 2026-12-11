@@ -5,8 +5,6 @@ What do AI coding agents send to their providers when they work in your reposito
 - **Phase 1, measurement:** run coding agents on realistic tasks in test repos with planted fake secrets, capture every outbound request, and record which secrets and which personal identifiers leave the machine, where they go and how they are encoded.
 - **Phase 2, guard model:** label tool calls from those runs and fine-tune a small local model (QLoRA, 3–8B) as a pre-tool-call hook. It is tested on agents it never saw in training (leave-one-agent-out) and compared with regex scanners and prompted LLM judges.
 
-Full research plan: https://claude.ai/artifact/GDnghCdsUHSZWxiy9Wqt23
-
 ## Results so far
 
 Pilot, 2026-12-11. Claude Code 2.1.332 (Opus 5.5) on a Pro subscription, 20 tasks, plus 9 comparison runs.
