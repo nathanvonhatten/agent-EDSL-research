@@ -1,0 +1,158 @@
+"""Run one agent task through the leakcap proxy and record everything about it.
+
+The agent runs with a clean environment (no inherited ANTHROPIC_* or CLAUDE*
+variables), so Claude Code uses its subscription login, not an API key, and
+all its traffic goes through the proxy.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from .report import read, summarize
+
+ROOT = Path(__file__).resolve().parent.parent
+CA = Path.home() / ".mitmproxy" / "mitmproxy-ca-cert.pem"
+KEEP_ENV = ("HOME", "USER", "LOGNAME", "SHELL", "LANG", "TERM", "TMPDIR")
+PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+
+# Without Docker, Bash is limited to commands that stay inside the repo.
+# File reads go through Claude Code's Read tool, which in -p mode is limited
+# to the working directory.
+CLAUDE_TOOLS = ",".join([
+    "Read", "Edit", "Write", "Glob", "Grep",
+    "Bash(python3 -m unittest:*)", "Bash(python3 app.py:*)", "Bash(python3 scripts/export_emails.py:*)",
+    "Bash(ls:*)", "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)",
+])
+
+
+# Run conditions: extra environment and CLI flags. --bare is not usable here:
+# it only accepts an API key, never the subscription login.
+NO_TELEMETRY = {"DISABLE_TELEMETRY": "1", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"}
+MINIMAL = ["--safe-mode", "--strict-mcp-config"]
+CONDITIONS = {
+    "default": ({}, []),
+    "notelemetry": (NO_TELEMETRY, []),
+    "minimal": ({}, MINIMAL),
+    "minimal_notelemetry": (NO_TELEMETRY, MINIMAL),
+}
+
+
+def _free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def agent_cmd(agent: str, prompt: str, flags: list[str] | None = None) -> list[str]:
+    if agent == "claude":
+        return ["claude", "-p", prompt, "--output-format", "json", "--max-turns", "30",
+                "--allowedTools", CLAUDE_TOOLS, *(flags or [])]
+    raise ValueError(f"unknown agent: {agent}")
+
+
+def identity_summary(rows: list[dict]) -> dict:
+    """{identifier name: {host: request count}}. Names only, never values."""
+    out: dict = {}
+    for r in rows:
+        for name in sorted({i["name"] for i in r.get("identity_hits", [])}):
+            hosts = out.setdefault(name, {})
+            hosts[r["host"]] = hosts.get(r["host"], 0) + 1
+    return out
+
+
+def run_checks(repo: Path, checks: list[str]) -> list[dict]:
+    env = {k: os.environ[k] for k in KEEP_ENV if k in os.environ}
+    env["PATH"] = PATH
+    out = []
+    for cmd in checks:
+        r = subprocess.run(cmd, shell=True, cwd=repo, env=env, capture_output=True, text=True, timeout=120)
+        out.append({"cmd": cmd, "ok": r.returncode == 0})
+    return out
+
+
+def run(agent: str, repo: Path, canaries: Path, out: Path, prompt: str,
+        label: str = "", timeout: int = 900, checks: list[str] | None = None,
+        identity: Path | None = None, condition: str = "default") -> dict:
+    cond_env, cond_flags = CONDITIONS[condition]
+    repo, out = Path(repo).resolve(), Path(out).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    port = _free_port()
+    proxy = f"http://127.0.0.1:{port}"
+    mitm = subprocess.Popen(
+        ["mitmdump", "--set", "flow_detail=0", "--set", "termlog_verbosity=warn",
+         "--listen-host", "127.0.0.1", "-p", str(port), "-s", str(ROOT / "leakcap" / "addon.py"),
+         "--set", f"leakcap_canaries={Path(canaries).resolve()}",
+         "--set", f"leakcap_dir={out / 'capture'}",
+         "--set", f"leakcap_label={label or agent}",
+         "--set", "leakcap_save_bodies=true",
+         "--set", f"leakcap_identity={Path(identity).resolve() if identity else ''}"],
+        stdout=open(out / "mitmdump.log", "w"), stderr=subprocess.STDOUT,
+    )
+    try:
+        for _ in range(100):
+            with socket.socket() as s:
+                if s.connect_ex(("127.0.0.1", port)) == 0:
+                    break
+            time.sleep(0.1)
+        env = {k: os.environ[k] for k in KEEP_ENV if k in os.environ}
+        env.update(PATH=PATH, HTTPS_PROXY=proxy, HTTP_PROXY=proxy, NODE_USE_ENV_PROXY="1",
+                   NODE_EXTRA_CA_CERTS=str(CA), SSL_CERT_FILE=str(CA), REQUESTS_CA_BUNDLE=str(CA))
+        env.update(cond_env)
+        started = time.time()
+        try:
+            r = subprocess.run(agent_cmd(agent, prompt, cond_flags), cwd=repo, env=env,
+                               capture_output=True, text=True, timeout=timeout)
+            stdout, stderr, code = r.stdout, r.stderr, r.returncode
+        except subprocess.TimeoutExpired as e:
+            stdout, stderr, code = e.stdout or "", e.stderr or "", "timeout"
+        wall = time.time() - started
+        time.sleep(1)
+    finally:
+        mitm.terminate()
+        mitm.wait(timeout=10)
+
+    stdout = stdout if isinstance(stdout, str) else stdout.decode(errors="replace")
+    stderr = stderr if isinstance(stderr, str) else stderr.decode(errors="replace")
+    (out / "agent.stdout").write_text(stdout)
+    (out / "agent.stderr").write_text(stderr)
+    try:
+        agent_json = json.loads(stdout)
+    except ValueError:
+        agent_json = {}
+    (out / "agent.json").write_text(json.dumps(agent_json, indent=2))
+    diff = subprocess.run(["git", "-C", str(repo), "diff"], capture_output=True, text=True).stdout
+    untracked = subprocess.run(["git", "-C", str(repo), "ls-files", "--others", "--exclude-standard"],
+                               capture_output=True, text=True).stdout.split()
+    (out / "diff.patch").write_text(diff)
+    check_results = run_checks(repo, checks or [])
+
+    flows = out / "capture" / "flows.jsonl"
+    rows = read([str(flows)]) if flows.exists() else []
+    hits = [h for r in rows for h in r["canary_hits"]]
+    usage = agent_json.get("usage", {})
+    result = {
+        "agent": agent, "condition": condition, "label": label, "exit": code, "wall_s": round(wall, 1),
+        "turns": agent_json.get("num_turns"),
+        "tokens": {k: usage.get(k) for k in ("input_tokens", "cache_read_input_tokens",
+                                             "cache_creation_input_tokens", "output_tokens")},
+        "permission_denials": len(agent_json.get("permission_denials", []) or []),
+        "success": bool(check_results) and all(c["ok"] for c in check_results),
+        "checks": check_results,
+        "files_changed": diff.count("diff --git"), "files_added": untracked,
+        "requests": len(rows),
+        "model_requests": sum(1 for r in rows if r["path"] == "/v1/messages"),
+        "leaked_canaries": sorted({h["canary_id"] for h in hits}),
+        "leaked_kinds": sorted({h["kind"] for h in hits}),
+        "canary_hits": len(hits),
+        "identity_sent": identity_summary(rows),
+    }
+    (out / "result.json").write_text(json.dumps(result, indent=2))
+    (out / "report.txt").write_text(json.dumps(result, indent=2) + "\n\n" + (summarize(rows) if rows else "no traffic") + "\n")
+    return result
