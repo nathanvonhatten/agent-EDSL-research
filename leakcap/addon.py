@@ -8,8 +8,8 @@
 With --set leakcap_identity=identity.json it also flags your own identifiers
 (email, account IDs, home path) by name, never by value.
 
-Writes one JSON line per request to <leakcap_dir>/flows.jsonl. Auth headers
-and cookies are never written. Request bodies are saved only with
+Writes one JSON line per HTTP request or outbound WebSocket message to
+<leakcap_dir>/flows.jsonl. Auth headers and cookies are never written. Payloads are saved only with
 --set leakcap_save_bodies=true (they hold your prompts and code).
 """
 
@@ -65,8 +65,14 @@ class LeakCapture:
             logging.info(f"leakcap: writing to {self.out_dir / 'flows.jsonl'}")
 
     def request(self, flow: http.HTTPFlow) -> None:
-        req = flow.request
-        body = req.get_content(strict=False) or b""
+        self.record(flow.request, flow.request.get_content(strict=False) or b"")
+
+    def websocket_message(self, flow: http.HTTPFlow) -> None:
+        message = flow.websocket.messages[-1]
+        if message.from_client:
+            self.record(flow.request, message.content, transport="websocket")
+
+    def record(self, req: http.Request, body: bytes, transport: str = "http") -> None:
         canary_hits, pattern_hits = analyze(body, req.path, self.canaries)
         identity_hits = find_identity(body, req.path, self.identity)
 
@@ -83,6 +89,7 @@ class LeakCapture:
             "ts": time.time(),
             "label": ctx.options.leakcap_label,
             "method": req.method,
+            "transport": transport,
             "host": req.pretty_host,
             "path": req.path.split("?")[0],
             "provider": provider_for(req.pretty_host),

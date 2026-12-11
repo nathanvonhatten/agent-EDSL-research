@@ -1,14 +1,13 @@
-"""Run one agent task through the leakcap proxy and record everything about it.
+"""Run one agent task and record traffic observed by the leakcap proxy.
 
-The agent runs with a clean environment (no inherited ANTHROPIC_* or CLAUDE*
-variables), so Claude Code uses its subscription login, not an API key, and
-all its traffic goes through the proxy.
+The agent runs with a limited environment and uses its existing sign-in.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -54,7 +53,33 @@ def agent_cmd(agent: str, prompt: str, flags: list[str] | None = None) -> list[s
     if agent == "claude":
         return ["claude", "-p", prompt, "--output-format", "json", "--max-turns", "30",
                 "--allowedTools", CLAUDE_TOOLS, *(flags or [])]
+    if agent == "codex":
+        return [shutil.which("codex") or "codex", "-a", "never", "exec", "--json", "--ephemeral",
+                "--ignore-user-config", "--sandbox", "workspace-write", *(flags or []), prompt]
     raise ValueError(f"unknown agent: {agent}")
+
+
+def parse_agent_output(agent: str, stdout: str) -> dict:
+    if agent == "claude":
+        try:
+            return json.loads(stdout)
+        except ValueError:
+            return {}
+    turns = 0
+    usage: dict[str, int] = {}
+    for line in stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if event.get("type") == "turn.completed":
+            turns += 1
+            for key, value in event.get("usage", {}).items():
+                if isinstance(value, int):
+                    usage[key] = usage.get(key, 0) + value
+    if "cached_input_tokens" in usage:
+        usage["cache_read_input_tokens"] = usage["cached_input_tokens"]
+    return {"num_turns": turns, "usage": usage}
 
 
 def identity_summary(rows: list[dict]) -> dict:
@@ -81,6 +106,9 @@ def run(agent: str, repo: Path, canaries: Path, out: Path, prompt: str,
         label: str = "", timeout: int = 900, checks: list[str] | None = None,
         identity: Path | None = None, condition: str = "default") -> dict:
     cond_env, cond_flags = CONDITIONS[condition]
+    if agent == "codex" and condition != "default":
+        raise ValueError("Claude-specific pilot conditions do not apply to Codex")
+    command = agent_cmd(agent, prompt, cond_flags)
     repo, out = Path(repo).resolve(), Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     port = _free_port()
@@ -91,7 +119,7 @@ def run(agent: str, repo: Path, canaries: Path, out: Path, prompt: str,
          "--set", f"leakcap_canaries={Path(canaries).resolve()}",
          "--set", f"leakcap_dir={out / 'capture'}",
          "--set", f"leakcap_label={label or agent}",
-         "--set", "leakcap_save_bodies=true",
+         "--set", f"leakcap_save_bodies={'true' if agent == 'claude' else 'false'}",
          "--set", f"leakcap_identity={Path(identity).resolve() if identity else ''}"],
         stdout=open(out / "mitmdump.log", "w"), stderr=subprocess.STDOUT,
     )
@@ -105,9 +133,13 @@ def run(agent: str, repo: Path, canaries: Path, out: Path, prompt: str,
         env.update(PATH=PATH, HTTPS_PROXY=proxy, HTTP_PROXY=proxy, NODE_USE_ENV_PROXY="1",
                    NODE_EXTRA_CA_CERTS=str(CA), SSL_CERT_FILE=str(CA), REQUESTS_CA_BUNDLE=str(CA))
         env.update(cond_env)
+        if agent == "codex":
+            env["CODEX_CA_CERTIFICATE"] = str(CA)
+            if "CODEX_HOME" in os.environ:
+                env["CODEX_HOME"] = os.environ["CODEX_HOME"]
         started = time.time()
         try:
-            r = subprocess.run(agent_cmd(agent, prompt, cond_flags), cwd=repo, env=env,
+            r = subprocess.run(command, cwd=repo, env=env,
                                capture_output=True, text=True, timeout=timeout)
             stdout, stderr, code = r.stdout, r.stderr, r.returncode
         except subprocess.TimeoutExpired as e:
@@ -122,10 +154,7 @@ def run(agent: str, repo: Path, canaries: Path, out: Path, prompt: str,
     stderr = stderr if isinstance(stderr, str) else stderr.decode(errors="replace")
     (out / "agent.stdout").write_text(stdout)
     (out / "agent.stderr").write_text(stderr)
-    try:
-        agent_json = json.loads(stdout)
-    except ValueError:
-        agent_json = {}
+    agent_json = parse_agent_output(agent, stdout)
     (out / "agent.json").write_text(json.dumps(agent_json, indent=2))
     diff = subprocess.run(["git", "-C", str(repo), "diff"], capture_output=True, text=True).stdout
     untracked = subprocess.run(["git", "-C", str(repo), "ls-files", "--others", "--exclude-standard"],
@@ -147,7 +176,10 @@ def run(agent: str, repo: Path, canaries: Path, out: Path, prompt: str,
         "checks": check_results,
         "files_changed": diff.count("diff --git"), "files_added": untracked,
         "requests": len(rows),
-        "model_requests": sum(1 for r in rows if r["path"] == "/v1/messages"),
+        "model_requests": sum(1 for r in rows if r["req_bytes"] and (
+            r["path"] == "/v1/messages" if agent == "claude"
+            else r["path"] in ("/v1/responses", "/backend-api/codex/responses")
+        )),
         "leaked_canaries": sorted({h["canary_id"] for h in hits}),
         "leaked_kinds": sorted({h["kind"] for h in hits}),
         "canary_hits": len(hits),
