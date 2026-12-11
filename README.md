@@ -1,4 +1,4 @@
-# agent-leak-guard
+# Agent Early Detection Secrets Leak Research
 
 What do coding agents send to their providers when they work in your repository? This project measures it with planted fake secrets, then trains a small guard model that blocks or redacts leaks inside the agent harness.
 
