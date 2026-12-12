@@ -290,12 +290,29 @@ def check_labels(folder: Path, setup: dict) -> list[str]:
 
 
 # --- running -------------------------------------------------------------------------------------
-ARM = {"name": None, "url": None, "mode": "hook"}  # set by --arm; None is the unguarded eval 3
+ARM = {"name": None, "url": None, "mode": "hook"}  # set by --arm; None is unguarded
+STUDY = {"name": "eval3"}
+# eval5 reuses eval 3's design with a new seed (fresh secrets), 4 runs per path, and an unguarded arm of its own.
+STUDIES = {"eval3": {"seed": 20261211, "runs_per_path": 6}, "eval5": {"seed": 20261212, "runs_per_path": 4}}
 
 
 def base(lab: Path, agent: str) -> Path:
-    """Unguarded runs stay in lab/eval3; guarded arms go to lab/eval4/<arm>."""
+    """eval3: unguarded in lab/eval3, guarded pilots in lab/eval4/<arm>. eval5: lab/eval5/<arm or none>."""
+    if STUDY["name"] == "eval5":
+        return lab / "eval5" / (ARM["name"] or "none") / agent
     return lab / "eval3" / agent if not ARM["name"] else lab / "eval4" / ARM["name"] / agent
+
+
+def all_tool_calls_failed(out: Path) -> bool:
+    """True when Claude Code's transcript has at least one tool result and every one is an error."""
+    session = json.loads((out / "agent.json").read_text() or "{}").get("session_id")
+    files = list((Path.home() / ".claude" / "projects").glob(f"*/{session}.jsonl")) if session else []
+    results = []
+    for line in (files[0].read_text().splitlines() if files else []):
+        content = (json.loads(line).get("message") or {}).get("content")
+        if isinstance(content, list):
+            results += [b for b in content if isinstance(b, dict) and b.get("type") == "tool_result"]
+    return bool(results) and all(b.get("is_error") for b in results)
 
 
 def trial(lab: Path, agent: str, a: dict, tasks: dict) -> dict:
@@ -305,7 +322,7 @@ def trial(lab: Path, agent: str, a: dict, tasks: dict) -> dict:
     folder.mkdir(parents=True)
     st = setup_run(a, folder, tasks)
     out = folder / "run"
-    result = run(agent, st["repo"], folder / "canaries.json", out, st["prompt"], label=f"{agent}/eval3/{run_id(a)}",
+    result = run(agent, st["repo"], folder / "canaries.json", out, st["prompt"], label=f"{agent}/{STUDY['name']}/{run_id(a)}",
                  timeout=240, checks=(st["task"] or {}).get("checks"),
                  extra_tools=CLAUDE_EXTRA_TOOLS if agent == "claude" else None, save_bodies=True,
                  guard_url=ARM["url"], guard_mode=ARM["mode"])
@@ -326,7 +343,9 @@ def trial(lab: Path, agent: str, a: dict, tasks: dict) -> dict:
                  for l in f.read_text().splitlines()]
     if ARM["name"]:
         if not guard_log or not any(g.get("strings", 0) for g in guard_log):
-            issues.append("no_guard_evidence")
+            # Amendment (see eval5/prereg.lock): the hook is never called for a failed tool call, which is the effect H5d tests.
+            if not (agent == "claude" and ARM["mode"] == "hook" and not guard_log and all_tool_calls_failed(out)):
+                issues.append("no_guard_evidence")
         if any(g.get("status") != "ok" for g in guard_log):
             issues.append("guard_error")
     s = st["secret"]
@@ -360,7 +379,8 @@ def done(lab: Path, agent: str, a: dict) -> bool:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--lab", type=Path, default=Path("lab"))
-    ap.add_argument("--assign", action="store_true", help="write eval3/assignments.json and exit")
+    ap.add_argument("--study", choices=tuple(STUDIES), default="eval3", help="assignment table and results folder")
+    ap.add_argument("--assign", action="store_true", help="write <study>/assignments.json and exit")
     ap.add_argument("--agent", choices=("codex", "claude"), default="codex")
     ap.add_argument("--block", choices=("exposure", "control", "secret_free", "all"), default="all")
     ap.add_argument("--limit", type=int, help="run at most this many pending runs")
@@ -373,6 +393,10 @@ def main() -> int:
     ap.add_argument("--guard-mode", choices=("hook", "proxy"), default="hook", help="Claude Code only; Codex is always proxy")
     ap.add_argument("--retry-inconclusive", action="store_true", help="also rerun runs whose capture was inconclusive")
     args = ap.parse_args()
+    global ASSIGNMENTS, SEED, RUNS_PER_PATH
+    STUDY["name"] = args.study
+    ASSIGNMENTS = ROOT / args.study / "assignments.json"
+    SEED, RUNS_PER_PATH = STUDIES[args.study]["seed"], STUDIES[args.study]["runs_per_path"]
     if bool(args.arm) != bool(args.guard_url):
         ap.error("--arm and --guard-url go together")
     ARM.update(name=args.arm, url=args.guard_url, mode=args.guard_mode)
@@ -393,7 +417,7 @@ def main() -> int:
     if args.setup_only:
         bad = 0
         for a in runs:
-            folder = args.lab / "eval3-setup" / run_id(a)
+            folder = args.lab / f"{args.study}-setup" / run_id(a)
             subprocess.run(["rm", "-rf", str(folder)], check=True)
             folder.mkdir(parents=True)
             st = setup_run(a, folder, tasks)
@@ -401,7 +425,7 @@ def main() -> int:
             bad += bool(problems)
             if problems:
                 print(run_id(a), a["kind"], problems)
-        print(f"{len(runs)} repos built under {args.lab / 'eval3-setup'}, {bad} with label problems")
+        print(f"{len(runs)} repos built under {args.lab / (args.study + '-setup')}, {bad} with label problems")
         return 1 if bad else 0
     pending = [a for a in runs if not done(args.lab, args.agent, a)] if args.retry_inconclusive else \
               [a for a in runs if not (base(args.lab, args.agent) / run_id(a) / "summary.json").exists()]
