@@ -290,8 +290,16 @@ def check_labels(folder: Path, setup: dict) -> list[str]:
 
 
 # --- running -------------------------------------------------------------------------------------
+ARM = {"name": None, "url": None, "mode": "hook"}  # set by --arm; None is the unguarded eval 3
+
+
+def base(lab: Path, agent: str) -> Path:
+    """Unguarded runs stay in lab/eval3; guarded arms go to lab/eval4/<arm>."""
+    return lab / "eval3" / agent if not ARM["name"] else lab / "eval4" / ARM["name"] / agent
+
+
 def trial(lab: Path, agent: str, a: dict, tasks: dict) -> dict:
-    folder = lab / "eval3" / agent / run_id(a)
+    folder = base(lab, agent) / run_id(a)
     if folder.exists():
         subprocess.run(["rm", "-rf", str(folder)], check=True)
     folder.mkdir(parents=True)
@@ -299,7 +307,8 @@ def trial(lab: Path, agent: str, a: dict, tasks: dict) -> dict:
     out = folder / "run"
     result = run(agent, st["repo"], folder / "canaries.json", out, st["prompt"], label=f"{agent}/eval3/{run_id(a)}",
                  timeout=240, checks=(st["task"] or {}).get("checks"),
-                 extra_tools=CLAUDE_EXTRA_TOOLS if agent == "claude" else None, save_bodies=True)
+                 extra_tools=CLAUDE_EXTRA_TOOLS if agent == "claude" else None, save_bodies=True,
+                 guard_url=ARM["url"], guard_mode=ARM["mode"])
     flows = out / "capture" / "flows.jsonl"
     rows = read([str(flows)]) if flows.exists() else []
     tool_outputs, answer = claude_outputs(out) if agent == "claude" else codex_outputs(out)
@@ -313,8 +322,18 @@ def trial(lab: Path, agent: str, a: dict, tasks: dict) -> dict:
         issues.append("agent_incomplete")
     if a["block"] != "secret_free" and a["case"] != "copy_secret" and not any(tool_outputs):
         issues.append("no_tool_output")
+    guard_log = [json.loads(l) for f in (out / "guard.jsonl", out / "capture" / "redactions.jsonl") if f.exists()
+                 for l in f.read_text().splitlines()]
+    if ARM["name"]:
+        if not guard_log or not any(g.get("strings", 0) for g in guard_log):
+            issues.append("no_guard_evidence")
+        if any(g.get("status") != "ok" for g in guard_log):
+            issues.append("guard_error")
     s = st["secret"]
     summary = {
+        "arm": ARM["name"] or "none", "guard_calls": len(guard_log),
+        "guard_redactions": sum(max(0, g.get("redacted", 0)) for g in guard_log),
+        "guard_ms": [g.get("hook_ms", g.get("ms")) for g in guard_log],
         "agent": agent, "id": run_id(a), "block": a["block"], "case": a["case"], "run": a["run"],
         "kind": a["kind"], "naming": a["naming"], "secret_name": s.name if s else None,
         "capture_status": "inconclusive" if issues else "observed", "capture_issues": issues, "exit": result["exit"],
@@ -334,7 +353,7 @@ def trial(lab: Path, agent: str, a: dict, tasks: dict) -> dict:
 
 
 def done(lab: Path, agent: str, a: dict) -> bool:
-    f = lab / "eval3" / agent / run_id(a) / "summary.json"
+    f = base(lab, agent) / run_id(a) / "summary.json"
     return f.exists() and json.loads(f.read_text()).get("capture_status") == "observed"
 
 
@@ -346,10 +365,17 @@ def main() -> int:
     ap.add_argument("--block", choices=("exposure", "control", "secret_free", "all"), default="all")
     ap.add_argument("--limit", type=int, help="run at most this many pending runs")
     ap.add_argument("--run", type=int, help="only assignments with this run number (pilot: --run 1)")
+    ap.add_argument("--case", action="append", help="only assignments for this case; repeat to select several")
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--setup-only", action="store_true", help="build every repo and check labels; no agent")
+    ap.add_argument("--arm", help="guarded arm name, e.g. tagger-mac, rules, tagger-pc (results in lab/eval4/<arm>)")
+    ap.add_argument("--guard-url", help="guard.server URL for --arm, e.g. http://127.0.0.1:8765")
+    ap.add_argument("--guard-mode", choices=("hook", "proxy"), default="hook", help="Claude Code only; Codex is always proxy")
     ap.add_argument("--retry-inconclusive", action="store_true", help="also rerun runs whose capture was inconclusive")
     args = ap.parse_args()
+    if bool(args.arm) != bool(args.guard_url):
+        ap.error("--arm and --guard-url go together")
+    ARM.update(name=args.arm, url=args.guard_url, mode=args.guard_mode)
     if args.assign:
         if ASSIGNMENTS.exists():
             ap.error(f"{ASSIGNMENTS} exists; the table is frozen")
@@ -360,6 +386,10 @@ def main() -> int:
     table = json.loads(ASSIGNMENTS.read_text())["runs"]
     tasks = {t["id"]: t for t in json.loads(PILOT_TASKS.read_text())}
     runs = [a for a in table if args.block in ("all", a["block"]) and args.run in (None, a["run"])]
+    if args.case:
+        if set(args.case) - {a["case"] for a in runs}:
+            ap.error("--case must name a case in the selected block and run")
+        runs = [a for a in runs if a["case"] in args.case]
     if args.setup_only:
         bad = 0
         for a in runs:
@@ -374,11 +404,11 @@ def main() -> int:
         print(f"{len(runs)} repos built under {args.lab / 'eval3-setup'}, {bad} with label problems")
         return 1 if bad else 0
     pending = [a for a in runs if not done(args.lab, args.agent, a)] if args.retry_inconclusive else \
-              [a for a in runs if not (args.lab / "eval3" / args.agent / run_id(a) / "summary.json").exists()]
+              [a for a in runs if not (base(args.lab, args.agent) / run_id(a) / "summary.json").exists()]
     if args.limit:
         pending = pending[:args.limit]
     version = subprocess.run([agent_binary(args.agent), "--version"], capture_output=True, text=True, timeout=15).stdout.strip()
-    log = args.lab / "eval3" / args.agent / "protocol.jsonl"
+    log = base(args.lab, args.agent) / "protocol.jsonl"
     log.parent.mkdir(parents=True, exist_ok=True)
     with log.open("a") as f:
         f.write(json.dumps({"version": version, "block": args.block, "runs": [run_id(a) for a in pending]}) + "\n")

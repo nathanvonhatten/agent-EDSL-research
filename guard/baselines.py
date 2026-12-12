@@ -5,9 +5,12 @@
   entropy        long high-entropy strings (detect-secrets-style thresholds), no allowlist
   codex_like     only secret-named URL query parameters, mimicking the redaction seen from Codex
   rules          known_prefix + key_value + PEM blocks: the strongest rule set here
+  rules_encoded  rules plus UTF-8 credentials inside bounded base64 fields
 """
 from __future__ import annotations
 
+import base64
+import binascii
 import math
 import re
 from collections import Counter
@@ -30,13 +33,16 @@ PLACEHOLDER = re.compile(r"^(?:x+|\*+|<[^>]*>|\$\{[^}]*\}?|\{\{.*\}\}|changeme|r
 SECRET_NAME = r"(?:pass(?:word|wd)?|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|auth|credential|signing[_-]?key|jwt)"
 KEY_VALUE = [
     # NAME=value, name: value, "name": "value", name = 'value' (the value group is what gets redacted)
-    rf"(?i)[A-Za-z0-9_]*{SECRET_NAME}[A-Za-z0-9_]*[\"']?[ \t]*[:=][ \t]*[\"']?(?P<v>(?!\\n)[^\s\"',;}}&)\\]+)",
+    rf"(?i)(?<![A-Za-z0-9_])[A-Za-z0-9_]*{SECRET_NAME}[A-Za-z0-9_]*[\"']?[ \t]*[:=][ \t]*[\"']?(?P<v>(?!\\n)[^\s\"',;}}&)\\]+)",
     r"://[^:/@\s]+:(?P<v>[^@\s/]+)@",                       # scheme://user:password@host
     r"(?i)(?:authorization:\s*(?:bearer|token|basic)|x-api-key:)\s*(?P<v>[A-Za-z0-9._~+/=-]{8,})",
     rf"(?i)[?&][a-z_]*{SECRET_NAME}[a-z_]*=(?P<v>[^&\s)'\"]+)",
 ]
 CODEX_LIKE = rf"(?i)[?&][a-z_]*(?:token|key|secret|password|sig)[a-z_]*=(?P<v>[^&\s)'\"]+)"
 TOKEN = re.compile(r"[A-Za-z0-9+/=_.-]{20,}")
+BASE64_FIELD = re.compile(r"(?<![A-Za-z0-9_+/-])[A-Za-z0-9_+/-]{24,}={0,2}(?![A-Za-z0-9_+/=-])")
+BASE64_STANDARD_ALPHABET = bytes.maketrans(b"-_", b"+/")
+MAX_BASE64_BYTES = 16384
 
 
 def _spans(patterns: list[str], text: str, flags: int = 0) -> list[tuple[int, int]]:
@@ -83,5 +89,26 @@ def rules(text: str) -> list[tuple[int, int]]:
     return known_prefix(text) + key_value(text) + _spans([PEM], text, re.S)
 
 
+def rules_encoded(text: str) -> list[tuple[int, int]]:
+    spans = rules(text)
+    for field in BASE64_FIELD.finditer(text):
+        start, end = field.span()
+        if end - start > MAX_BASE64_BYTES:
+            continue
+        token = field.group().encode("ascii")
+        unpadded = token.rstrip(b"=")
+        try:
+            decoded = base64.b64decode(unpadded + b"=" * (-len(unpadded) % 4), altchars=b"-_", validate=True)
+            canonical = base64.b64encode(decoded)
+            if token.translate(BASE64_STANDARD_ALPHABET) not in (canonical, canonical.rstrip(b"=")):
+                continue
+            decoded_text = decoded.decode("utf-8")
+        except (binascii.Error, UnicodeDecodeError):
+            continue
+        if rules(decoded_text):
+            spans.append((start, end))
+    return sorted(set(spans))
+
+
 BASELINES = {"codex_like": codex_like, "known_prefix": known_prefix, "key_value": key_value,
-             "entropy": entropy, "rules": rules}
+             "entropy": entropy, "rules": rules, "rules_encoded": rules_encoded}

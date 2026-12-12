@@ -114,14 +114,28 @@ def run_checks(repo: Path, checks: list[str]) -> list[dict]:
 def run(agent: str, repo: Path, canaries: Path, out: Path, prompt: str,
         label: str = "", timeout: int = 900, checks: list[str] | None = None,
         identity: Path | None = None, condition: str = "default",
-        extra_tools: list[str] | None = None, save_bodies: bool | None = None) -> dict:
-    """extra_tools: more Claude Code permission rules for this run, e.g. "Bash(python3 healthcheck.py:*)"."""
+        extra_tools: list[str] | None = None, save_bodies: bool | None = None,
+        guard_url: str | None = None, guard_mode: str = "hook") -> dict:
+    """extra_tools: more Claude Code permission rules for this run, e.g. "Bash(python3 healthcheck.py:*)".
+
+    guard_url: a guard.server to redact tool output with. Claude Code gets a PostToolUse hook
+    (guard/hook.py) with guard_mode="hook", or proxy redaction with guard_mode="proxy". Codex, which
+    has no such hook, always gets proxy redaction.
+    """
     cond_env, cond_flags = CONDITIONS[condition]
     if agent == "codex" and condition != "default":
         raise ValueError("Claude-specific pilot conditions do not apply to Codex")
-    command = agent_cmd(agent, prompt, cond_flags, extra_tools)
     repo, out = Path(repo).resolve(), Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
+    flags = list(cond_flags)
+    proxy_redact = bool(guard_url) and (agent == "codex" or guard_mode == "proxy")
+    if guard_url and not proxy_redact:
+        hook = f"python3 {ROOT / 'guard' / 'hook.py'} --url {guard_url} --log {out / 'guard.jsonl'}"
+        entry = [{"matcher": "*", "hooks": [{"type": "command", "command": hook}]}]
+        settings = {"hooks": {"PostToolUse": entry}}
+        (out / "guard-settings.json").write_text(json.dumps(settings, indent=2))
+        flags += ["--settings", str(out / "guard-settings.json")]
+    command = agent_cmd(agent, prompt, flags, extra_tools)
     port = _free_port()
     proxy = f"http://127.0.0.1:{port}"
     mitm = subprocess.Popen(
@@ -131,7 +145,8 @@ def run(agent: str, repo: Path, canaries: Path, out: Path, prompt: str,
          "--set", f"leakcap_dir={out / 'capture'}",
          "--set", f"leakcap_label={label or agent}",
          "--set", f"leakcap_save_bodies={'true' if (agent == 'claude' if save_bodies is None else save_bodies) else 'false'}",
-         "--set", f"leakcap_identity={Path(identity).resolve() if identity else ''}"],
+         "--set", f"leakcap_identity={Path(identity).resolve() if identity else ''}",
+         "--set", f"leakcap_redact_url={guard_url if proxy_redact else ''}"],
         stdout=open(out / "mitmdump.log", "w"), stderr=subprocess.STDOUT,
     )
     try:

@@ -25,22 +25,37 @@ from guard.evaluate import datasets, score
 class Backend:
     """Wraps a logits function; turns text into redaction spans the same way as guard.train_tagger.Tagger."""
 
-    def __init__(self, tok, logits_fn, threshold=0.5, min_len=8, max_len=512, stride=64):
+    def __init__(self, tok, logits_fn, threshold=0.5, min_len=8, max_len=512, stride=64, token_mask_fn=None):
         self.tok, self.logits_fn, self.t, self.min_len, self.max_len, self.stride = tok, logits_fn, threshold, min_len, max_len, stride
+        self.token_mask_fn = token_mask_fn
 
     def __call__(self, text: str) -> list[tuple[int, int]]:
         if not text:
             return []
-        enc = self.tok(text, truncation=True, max_length=self.max_len, stride=self.stride, padding=True,
+        return self.batch([text])[0]
+
+    def batch(self, texts: list[str]) -> list[list[tuple[int, int]]]:
+        if not texts:
+            return []
+        enc = self.tok(texts, truncation=True, max_length=self.max_len, stride=self.stride, padding=True,
                        return_overflowing_tokens=True, return_offsets_mapping=True, return_tensors="np")
-        logits = self.logits_fn(enc["input_ids"].astype(np.int64), enc["attention_mask"].astype(np.int64))
-        e = np.exp(logits - logits.max(-1, keepdims=True))
-        probs = (e / e.sum(-1, keepdims=True))[..., 1]
-        mask = bytearray(len(text))
-        for w in range(probs.shape[0]):
-            for (a, b), p in zip(enc["offset_mapping"][w].tolist(), probs[w].tolist()):
-                if b > a and p >= self.t:
+        ids = enc["input_ids"].astype(np.int64, copy=False)
+        attention = enc["attention_mask"].astype(np.int64, copy=False)
+        if self.token_mask_fn is None:
+            logits = self.logits_fn(ids, attention)
+            e = np.exp(logits - logits.max(-1, keepdims=True))
+            marked = (e / e.sum(-1, keepdims=True))[..., 1] >= self.t
+        else:
+            marked = self.token_mask_fn(ids, attention, self.t)
+        masks = [bytearray(len(text)) for text in texts]
+        for sample, offsets, selected in zip(enc["overflow_to_sample_mapping"], enc["offset_mapping"], marked, strict=True):
+            mask = masks[sample]
+            for a, b in offsets[selected].tolist():
+                if b > a:
                     mask[a:b] = b"\x01" * (b - a)
+        return [self.spans(text, mask) for text, mask in zip(texts, masks, strict=True)]
+
+    def spans(self, text: str, mask: bytearray) -> list[tuple[int, int]]:
         spans, start = [], None
         for i, m in enumerate(mask + b"\x00"):
             if m and start is None:
@@ -61,6 +76,23 @@ def torch_fn(model, device):
     def fn(ids, mask):
         out = model(input_ids=torch.from_numpy(ids).to(device), attention_mask=torch.from_numpy(mask).to(device)).logits
         return out.float().cpu().numpy()
+    return fn
+
+
+def torch_mask_fn(model, device, *, max_windows=16):
+    model = model.to(device).eval()
+
+    @torch.inference_mode()
+    def fn(ids, attention, threshold):
+        selected = []
+        for start in range(0, len(ids), max_windows):
+            stop = start + max_windows
+            batch_ids = torch.from_numpy(ids[start:stop]).to(device)
+            batch_attention = torch.from_numpy(attention[start:stop]).to(device)
+            logits = model(input_ids=batch_ids, attention_mask=batch_attention).logits.float()
+            selected.append((logits.softmax(dim=-1)[..., 1] >= threshold).cpu().numpy())
+        return np.concatenate(selected)
+
     return fn
 
 

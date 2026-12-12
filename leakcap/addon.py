@@ -31,6 +31,7 @@ from mitmproxy import ctx, http  # noqa: E402
 from leakcap import canaries as canary_mod  # noqa: E402
 from leakcap import identity as identity_mod  # noqa: E402
 from leakcap.detect import analyze, find_identity, provider_for  # noqa: E402
+from leakcap.redact import Redactor  # noqa: E402
 
 KEPT_HEADERS = ("content-type", "user-agent", "x-stainless-package-version", "anthropic-version")
 
@@ -42,6 +43,7 @@ class LeakCapture:
         self.out_dir: Path | None = None
         self.lock = threading.Lock()
         self.seq = 0
+        self.redactor: Redactor | None = None
 
     def load(self, loader) -> None:
         loader.add_option("leakcap_dir", str, "captures/latest", "Directory for flows.jsonl and bodies")
@@ -49,6 +51,7 @@ class LeakCapture:
         loader.add_option("leakcap_identity", str, "", "Path to identity.json (optional; values are never logged)")
         loader.add_option("leakcap_label", str, "", "Label for this run, e.g. the agent name")
         loader.add_option("leakcap_save_bodies", bool, False, "Also save raw request bodies")
+        loader.add_option("leakcap_redact_url", str, "", "guard.server URL: redact tool output in model requests")
 
     def configure(self, updated) -> None:
         if "leakcap_canaries" in updated:
@@ -59,18 +62,40 @@ class LeakCapture:
             path = ctx.options.leakcap_identity
             self.identity = identity_mod.load(path) if path else []
             logging.info(f"leakcap: {len(self.identity)} identifiers loaded")
+        if "leakcap_redact_url" in updated:
+            url = ctx.options.leakcap_redact_url
+            self.redactor = Redactor(url) if url else None
         if "leakcap_dir" in updated:
             self.out_dir = Path(ctx.options.leakcap_dir)
             (self.out_dir / "bodies").mkdir(parents=True, exist_ok=True)
             logging.info(f"leakcap: writing to {self.out_dir / 'flows.jsonl'}")
 
+    def redact(self, body: bytes) -> bytes:
+        """Rewrite tool output in a model request; the capture then records what was actually sent."""
+        if not self.redactor or not body:
+            return body
+        new, stats = self.redactor.body(body)
+        if stats:
+            with self.lock, open(self.out_dir / "redactions.jsonl", "a") as f:
+                f.write(json.dumps(stats) + "\n")
+        return new
+
     def request(self, flow: http.HTTPFlow) -> None:
-        self.record(flow.request, flow.request.get_content(strict=False) or b"")
+        body = flow.request.get_content(strict=False) or b""
+        new = self.redact(body)
+        if new is not body:
+            flow.request.set_content(new)
+        self.record(flow.request, new)
 
     def websocket_message(self, flow: http.HTTPFlow) -> None:
         message = flow.websocket.messages[-1]
         if message.from_client:
-            self.record(flow.request, message.content, transport="websocket")
+            if not message.is_text:
+                return self.record(flow.request, message.content, transport="websocket")
+            new = self.redact(message.content)
+            if new is not message.content:
+                message.content = new
+            self.record(flow.request, new, transport="websocket")
 
     def record(self, req: http.Request, body: bytes, transport: str = "http") -> None:
         canary_hits, pattern_hits = analyze(body, req.path, self.canaries)

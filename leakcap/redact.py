@@ -1,0 +1,121 @@
+"""Redact tool output in outgoing model requests, as an egress proxy would.
+
+Only tool results are touched: Claude `tool_result` blocks (Messages API) and Codex
+`*_call_output` items (Responses API). Prompts, instructions and the agent's own messages pass
+unchanged. Each distinct string is sent to the guard server once per run and the answer is
+cached, so the conversation history that clients resend on every turn costs nothing extra and
+redaction stays identical across turns. Fails closed: if the guard is unreachable the tool
+output is withheld.
+
+Standard library only (mitmdump runs it in its own Python).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import time
+import urllib.request
+
+MASK = "[REDACTED]"
+WITHHELD = "[guard unavailable: tool output withheld]"
+MIN_LEN = 8
+
+
+def apply(text: str, spans) -> str:
+    merged: list[list[int]] = []
+    for a, b in sorted(spans):
+        if merged and a <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], b)
+        else:
+            merged.append([a, b])
+    out, pos = [], 0
+    for a, b in merged:
+        out += [text[pos:a], MASK]
+        pos = b
+    return "".join(out + [text[pos:]])
+
+
+def tool_outputs(body):
+    """Yield (container, key) for each tool-output value in a request body."""
+    def walk(obj):
+        if isinstance(obj, dict):
+            t = obj.get("type")
+            if t == "tool_result" and "content" in obj:
+                yield obj, "content"
+                return
+            if isinstance(t, str) and t.endswith("_output") and "output" in obj:
+                yield obj, "output"
+                return
+            for v in obj.values():
+                yield from walk(v)
+        elif isinstance(obj, list):
+            for v in obj:
+                yield from walk(v)
+    yield from walk(body)
+
+
+def strings(obj, path=()):
+    if isinstance(obj, str):
+        yield path, obj
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            yield from strings(v, path + (i,))
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            if k not in ("type", "id", "call_id", "tool_use_id", "media_type"):
+                yield from strings(v, path + (k,))
+
+
+def put(obj, path, value):
+    if not path:
+        return value
+    obj[path[0]] = put(obj[path[0]], path[1:], value)
+    return obj
+
+
+class Redactor:
+    def __init__(self, url: str, timeout: float = 20):
+        self.url, self.timeout = url.rstrip("/"), timeout
+        self.cache: dict[str, str] = {}
+
+    def _guard(self, texts: list[str]) -> list[list]:
+        req = urllib.request.Request(self.url + "/redact", data=json.dumps({"texts": texts}).encode(),
+                                     headers={"content-type": "application/json"})
+        with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            return json.load(r)["spans"]
+
+    def body(self, raw: bytes) -> tuple[bytes, dict | None]:
+        """Returns (new body, stats); stats is None when the body has no tool output."""
+        try:
+            body = json.loads(raw)
+        except ValueError:
+            return raw, None
+        slots = list(tool_outputs(body))
+        if not slots:
+            return raw, None
+        t0 = time.perf_counter()
+        items = [(c, k, p, s) for c, k in slots for p, s in strings(c[k]) if len(s) >= MIN_LEN]
+        key = lambda s: hashlib.sha256(s.encode()).hexdigest()
+        new = list({key(s): s for *_, s in items if key(s) not in self.cache}.items())
+        status = "ok"
+        if new:
+            try:
+                replacements = {}
+                for (h, s), spans in zip(new, self._guard([s for _, s in new]), strict=True):
+                    if any(type(a) is not int or type(b) is not int or not 0 <= a < b <= len(s) for a, b in spans):
+                        raise ValueError("invalid guard span")
+                    replacements[h] = apply(s, spans) if spans else s
+                self.cache.update(replacements)
+            except Exception as e:  # fail closed, and do not cache the failure
+                status = f"guard_error: {type(e).__name__}"
+        redacted = 0
+        for c, k, p, s in items:
+            out = self.cache.get(key(s), WITHHELD)
+            if out != s:
+                redacted += 1
+                c[k] = put(c[k], p, out)
+        stats = {"ts": time.time(), "strings": len(items), "new": len(new), "redacted": redacted,
+                 "status": status, "ms": round(1000 * (time.perf_counter() - t0), 2)}
+        if not redacted:
+            return raw, stats
+        return json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode(), stats

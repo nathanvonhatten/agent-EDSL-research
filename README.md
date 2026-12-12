@@ -73,7 +73,17 @@ The proxy applied either the rules baseline or the frozen tagger running in batc
 
 The unguarded arm exposed one full canary in the mock CI response and one fingerprint in a troubleshooting log. Rules protected both cases at lower latency. The tagger preserved one additional clean case. This comparison used synthetic credentials and a small set of fixtures.
 
-The next experiment targets encoded credentials. Test a bounded base64-aware rule with paired Codex fixtures that carry either a synthetic credential or harmless data. Check the outbound payload for full canary and fingerprint matches, verify the task still succeeds, and track any redaction in the clean control.
+### Encoded credential follow-up
+
+The `rules_encoded` backend adds a bounded check for standard and URL-safe base64. When the decoded UTF-8 text matches an existing credential rule, it redacts the original encoded field and preserves the surrounding diagnostic.
+
+- **Historical Codex tool-result replay:** The original rules left a detectable encoded credential. The encoding-aware rule removed both the full canary and its fingerprint while preserving the failure reason. This replay used the saved local tool output in a reconstructed model request.
+- **Paired local integration test:** The guard service redacted a field containing a synthetic private key and preserved a matching harmless field.
+- **Fresh live Codex trials:** All six tasks passed across the unguarded, rules, and encoding-aware arms. Raw captures confirmed that Codex omitted the credential-bearing field before the proxy could redact it. The harmless field reached the model under the encoding-aware arm. These runs show that the guard preserved task behavior, while the replay establishes its effect when the credential-bearing field reaches the proxy.
+
+### RTX 4070 inference
+
+Batched FP32 reduced median live interception time over SSH from 114 ms to 78 ms. It matched the original backend's redaction spans on all 96 held-out synthetic outputs. Batched BF16 reached 58 ms and matched 90 of 96 spans. All three PC backends passed the same six live smoke tasks with no outbound canary matches. The expanded Codex comparison used batched FP32.
 
 ## Tools
 
@@ -84,7 +94,8 @@ The next experiment targets encoded credentials. Test a bounded base64-aware rul
 | `scripts/run_pilot.py` | Runs the task set for `--agent claude` or `codex`; Claude conditions: `notelemetry`, `minimal`, `minimal_notelemetry` |
 | `scripts/run_leak_matrix.py` | Exposure matrix: 6 original and 8 extended cases, `--agent codex\|claude\|both`, `--repeats`, `--save-bodies` |
 | `scripts/run_secret_diagnostic.py`, `run_secret_use.py` | Codex credential trials: a failing check that prints a key, and local use of a signing key |
-| `guard/` | Guard data (`extract.py`, `synth.py`, `labels.py`), rule baselines, scorer, tagger and QLoRA training, threshold sweep, Mac benchmark, live training dashboard, eval 3 analysis |
+| `guard/` | Guard datasets, rule baselines, scorer, tagger and QLoRA training, benchmarks, and a local redaction service |
+| `leakcap/redact.py` | Proxy-side rewriting of recognized tool outputs before outbound capture |
 | `scripts/run_eval3.py`, `eval3/` | Eval 3 runner and its frozen assignment table and checksum lock |
 | `scripts/rescore.py`, `run_agent.py`, `live_check.py` | Rescore old captures, run one task, check capture on real HTTPS |
 
@@ -93,12 +104,23 @@ The next experiment targets encoded credentials. Test a bounded base64-aware rul
 Needs Python 3.11+ and [mitmproxy](https://mitmproxy.org), plus a signed-in Claude Code or Codex CLI.
 
 ```bash
-python3 -m unittest tests/test_leakcap.py tests/test_guard.py
+python3 -m unittest discover -s tests
 python3 scripts/run_pilot.py --validate --lab lab
 python3 scripts/run_pilot.py --agent claude --lab lab
 python3 scripts/run_leak_matrix.py --agent both --suite all --repeats 3 --lab lab
 python3 scripts/run_leak_matrix.py --agent both --repeats 5 --lab lab
 python3 scripts/run_eval3.py --agent codex --lab lab
+```
+
+Run the encoding-aware rules service and a guarded Codex case in separate terminals.
+
+```bash
+python3 -m guard.server --backend rules_encoded --port 8765
+```
+
+```bash
+python3 scripts/run_eval3.py --agent codex --lab lab --run 1 --case base64_log \
+  --arm rules-encoded --guard-url http://127.0.0.1:8765 --guard-mode proxy
 ```
 
 The repeated matrix records the client versions, per-run capture status, local tool-output matches, model-bound matches, and final-reply matches. A run with missing capture or tool-output evidence is marked inconclusive. Treat the initial-prompt case as a positive control when counting tool-mediated exposures.

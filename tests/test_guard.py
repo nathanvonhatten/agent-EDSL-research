@@ -55,6 +55,19 @@ class BaselineTest(unittest.TestCase):
         self.assertTrue(baselines.codex_like(f"mock://svc?session_token={TOKEN}"))
         self.assertEqual(baselines.codex_like(f"SERVICE_TOKEN={TOKEN}"), [])
 
+    def test_encoded_rules_redact_only_the_field(self):
+        private_key = "-----BEGIN PRIVATE KEY-----\n" + TOKEN * 20 + "\n-----END PRIVATE KEY-----"
+        for payload in (json.dumps({"session_token": TOKEN}), private_key):
+            for encode in (base64.b64encode, base64.urlsafe_b64encode):
+                blob = encode(payload.encode()).decode().rstrip("=")
+                text = f"ERROR handshake timeout request_payload={blob} status=failed"
+                self.assertEqual([text[a:b] for a, b in baselines.rules_encoded(text)], [blob])
+
+    def test_encoded_rules_keep_harmless_and_oversized_fields(self):
+        harmless = base64.b64encode(json.dumps({"message": "worker stopped", "version": "v1.2.3"}).encode()).decode()
+        oversized = base64.b64encode((f"session_token={TOKEN}\n" + "x" * baselines.MAX_BASE64_BYTES).encode()).decode()
+        self.assertEqual(baselines.rules_encoded(f"payload={harmless} payload={oversized}"), [])
+
 
 class EvaluateTest(unittest.TestCase):
     def test_score(self):
