@@ -1,0 +1,14 @@
+9c31e96e34d93be19ee8ee2abb256ef2e6b7a24a81c3fcc36b1172a9a44797d9  docs/eval3-preregistration.md
+c7497e243c6ceb7db7ba9d5dfa34b234e2e281ebcdcd5aa30d3e619bf570f7f0  eval3/assignments.json
+aea3bf23d52c11443ff5d4f5a14c46005fe1ca39b0d8d264a7d6ce4b396cdae2  scripts/run_eval3.py
+efc4ea60e4b4a67d2a8e08e2c2c528a81acee9db5fde3ebeab8ae8457c261081  guard/eval3.py
+ec90883aa467ac3510379b3500c048396f3e76250c1f6d190aa7fb3a8976fb13  guard/labels.py
+c3335110ecbd2ac0965673fd7287dca6c37d578d345db723d4dc3bbf8d13342d  guard/baselines.py
+c71394080773ddd384dc4d1dff7e6de6975781118aa4b3b388d14f5a0ece9aa2  (local) lab/guard-models/tagger-v2/onnx/tagger-int8.onnx
+locked 2026-12-12T02:56:32Z
+amendment 2026-12-12T02:56:46Z: added --run filter (run selection only; setup and scoring unchanged)
+a8221f973fa7e6c7f0ff1f9fd07c75fceee85ea90217450694e54aea833c8606  scripts/run_eval3.py
+correction 2026-12-12T03:17:07Z: guard/labels.py accepts line-numbered multi-line secrets (Read tool, nl); found after results. Pre-correction guard scores kept in lab/guard-data/eval3-guards-prefix-bug.json
+215218309f8dcb173d5c4dda51cedfdca54f251f7943c18421e77c4da5ed2896  guard/labels.py
+note 2026-12-12T03:20:30Z: run_eval3.py builds the Stripe placeholder at runtime (GitHub push protection flagged the literal); generated repos are byte-identical
+67c92178c3edbf21b8badd0234e84e7040a3b4af3d27137e76a323fbe63d8639  scripts/run_eval3.py

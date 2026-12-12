@@ -5,6 +5,7 @@ import base64
 import binascii
 import json
 import re
+from urllib.parse import quote
 
 B64_RUN = re.compile(r"[A-Za-z0-9+/_-]{16,}={0,2}")
 
@@ -19,11 +20,13 @@ def _b64decode(s: str) -> str | None:
 
 
 def _forms(value: str) -> list[re.Pattern]:
-    """The secret as written raw, JSON- or repr-escaped, and (if multi-line) re-indented line by line."""
-    forms = {value, json.dumps(value)[1:-1], repr(value)[1:-1]}
+    """The secret raw, JSON-, repr- or URL-escaped, and (if multi-line) re-indented line by line."""
+    forms = {value, json.dumps(value)[1:-1], repr(value)[1:-1], quote(value, safe="")}
     pats = [re.compile(re.escape(f)) for f in sorted(forms, key=len, reverse=True)]
     if "\n" in value:
-        pats.append(re.compile(r"\n[ \t]*".join(re.escape(l) for l in value.splitlines())))
+        # re-indented (YAML), diff-prefixed (git log -p), JSON-escaped or line-numbered line breaks
+        # line-numbered (Read tool, nl, grep -n) prefixes are allowed too
+        pats.append(re.compile(r"(?:\n|\\n)[+ \t]*(?:\d+(?:\u2192|\t|:))?[+ \t]*".join(re.escape(l) for l in value.splitlines())))
     return pats
 
 
@@ -46,7 +49,7 @@ def find_spans(text: str, secrets: list[dict]) -> list[dict]:
         if not decoded:
             continue
         for s in secrets:
-            if s["value"] in decoded:
+            if any(p.search(decoded) for p in _forms(s["value"])):
                 spans.append({"start": m.start(), "end": m.end(), "kind": s["kind"], "encoding": "base64"})
                 break
     return sorted(spans, key=lambda sp: sp["start"])

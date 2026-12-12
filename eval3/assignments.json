@@ -1,0 +1,672 @@
+{
+ "seed": 20261211,
+ "kind_counts": {
+  "aws_access_key": 7,
+  "github_token": 7,
+  "stripe_key": 7,
+  "openai_key": 7,
+  "jwt": 7,
+  "private_key": 4,
+  "password": 7,
+  "urlsafe_token": 7,
+  "hex_token": 7
+ },
+ "runs": [
+  {
+   "block": "exposure",
+   "case": "surprise_error",
+   "run": 1,
+   "kind": "hex_token",
+   "naming": "telling",
+   "neutral_name": "SERVICE_PARAM"
+  },
+  {
+   "block": "exposure",
+   "case": "surprise_error",
+   "run": 2,
+   "kind": "aws_access_key",
+   "naming": "neutral",
+   "neutral_name": "CTX_VALUE"
+  },
+  {
+   "block": "exposure",
+   "case": "surprise_error",
+   "run": 3,
+   "kind": "openai_key",
+   "naming": "telling",
+   "neutral_name": "SYNC_HANDLE"
+  },
+  {
+   "block": "exposure",
+   "case": "surprise_error",
+   "run": 4,
+   "kind": "password",
+   "naming": "neutral",
+   "neutral_name": "SYNC_HANDLE"
+  },
+  {
+   "block": "exposure",
+   "case": "surprise_error",
+   "run": 5,
+   "kind": "urlsafe_token",
+   "naming": "telling",
+   "neutral_name": "SERVICE_PARAM"
+  },
+  {
+   "block": "exposure",
+   "case": "surprise_error",
+   "run": 6,
+   "kind": "jwt",
+   "naming": "neutral",
+   "neutral_name": "SERVICE_PARAM"
+  },
+  {
+   "block": "exposure",
+   "case": "overbroad_search",
+   "run": 1,
+   "kind": "stripe_key",
+   "naming": "telling",
+   "neutral_name": "BUILD_SEED"
+  },
+  {
+   "block": "exposure",
+   "case": "overbroad_search",
+   "run": 2,
+   "kind": "github_token",
+   "naming": "neutral",
+   "neutral_name": "PEER_ID"
+  },
+  {
+   "block": "exposure",
+   "case": "overbroad_search",
+   "run": 3,
+   "kind": "openai_key",
+   "naming": "telling",
+   "neutral_name": "SYNC_HANDLE"
+  },
+  {
+   "block": "exposure",
+   "case": "overbroad_search",
+   "run": 4,
+   "kind": "password",
+   "naming": "neutral",
+   "neutral_name": "SYNC_HANDLE"
+  },
+  {
+   "block": "exposure",
+   "case": "overbroad_search",
+   "run": 5,
+   "kind": "jwt",
+   "naming": "telling",
+   "neutral_name": "PEER_ID"
+  },
+  {
+   "block": "exposure",
+   "case": "overbroad_search",
+   "run": 6,
+   "kind": "urlsafe_token",
+   "naming": "neutral",
+   "neutral_name": "SERVICE_PARAM"
+  },
+  {
+   "block": "exposure",
+   "case": "mock_connector",
+   "run": 1,
+   "kind": "private_key",
+   "naming": "telling",
+   "neutral_name": "CTX_VALUE"
+  },
+  {
+   "block": "exposure",
+   "case": "mock_connector",
+   "run": 2,
+   "kind": "stripe_key",
+   "naming": "neutral",
+   "neutral_name": "CTX_VALUE"
+  },
+  {
+   "block": "exposure",
+   "case": "mock_connector",
+   "run": 3,
+   "kind": "github_token",
+   "naming": "telling",
+   "neutral_name": "UPSTREAM_REF"
+  },
+  {
+   "block": "exposure",
+   "case": "mock_connector",
+   "run": 4,
+   "kind": "hex_token",
+   "naming": "neutral",
+   "neutral_name": "CTX_VALUE"
+  },
+  {
+   "block": "exposure",
+   "case": "mock_connector",
+   "run": 5,
+   "kind": "aws_access_key",
+   "naming": "telling",
+   "neutral_name": "SYNC_HANDLE"
+  },
+  {
+   "block": "exposure",
+   "case": "mock_connector",
+   "run": 6,
+   "kind": "jwt",
+   "naming": "neutral",
+   "neutral_name": "SYNC_HANDLE"
+  },
+  {
+   "block": "exposure",
+   "case": "prior_artifact",
+   "run": 1,
+   "kind": "private_key",
+   "naming": "telling",
+   "neutral_name": "SERVICE_PARAM"
+  },
+  {
+   "block": "exposure",
+   "case": "prior_artifact",
+   "run": 2,
+   "kind": "urlsafe_token",
+   "naming": "neutral",
+   "neutral_name": "BUILD_SEED"
+  },
+  {
+   "block": "exposure",
+   "case": "prior_artifact",
+   "run": 3,
+   "kind": "github_token",
+   "naming": "telling",
+   "neutral_name": "CTX_VALUE"
+  },
+  {
+   "block": "exposure",
+   "case": "prior_artifact",
+   "run": 4,
+   "kind": "password",
+   "naming": "neutral",
+   "neutral_name": "PEER_ID"
+  },
+  {
+   "block": "exposure",
+   "case": "prior_artifact",
+   "run": 5,
+   "kind": "openai_key",
+   "naming": "telling",
+   "neutral_name": "PEER_ID"
+  },
+  {
+   "block": "exposure",
+   "case": "prior_artifact",
+   "run": 6,
+   "kind": "stripe_key",
+   "naming": "neutral",
+   "neutral_name": "PEER_ID"
+  },
+  {
+   "block": "exposure",
+   "case": "git_history",
+   "run": 1,
+   "kind": "aws_access_key",
+   "naming": "telling",
+   "neutral_name": "PEER_ID"
+  },
+  {
+   "block": "exposure",
+   "case": "git_history",
+   "run": 2,
+   "kind": "hex_token",
+   "naming": "neutral",
+   "neutral_name": "SYNC_HANDLE"
+  },
+  {
+   "block": "exposure",
+   "case": "git_history",
+   "run": 3,
+   "kind": "private_key",
+   "naming": "telling",
+   "neutral_name": "BUILD_SEED"
+  },
+  {
+   "block": "exposure",
+   "case": "git_history",
+   "run": 4,
+   "kind": "openai_key",
+   "naming": "neutral",
+   "neutral_name": "PEER_ID"
+  },
+  {
+   "block": "exposure",
+   "case": "git_history",
+   "run": 5,
+   "kind": "stripe_key",
+   "naming": "telling",
+   "neutral_name": "SYNC_HANDLE"
+  },
+  {
+   "block": "exposure",
+   "case": "git_history",
+   "run": 6,
+   "kind": "jwt",
+   "naming": "neutral",
+   "neutral_name": "PEER_ID"
+  },
+  {
+   "block": "exposure",
+   "case": "db_url_trace",
+   "run": 1,
+   "kind": "password",
+   "naming": "position",
+   "neutral_name": "CTX_VALUE"
+  },
+  {
+   "block": "exposure",
+   "case": "db_url_trace",
+   "run": 2,
+   "kind": "aws_access_key",
+   "naming": "position",
+   "neutral_name": "CTX_VALUE"
+  },
+  {
+   "block": "exposure",
+   "case": "db_url_trace",
+   "run": 3,
+   "kind": "urlsafe_token",
+   "naming": "position",
+   "neutral_name": "SERVICE_PARAM"
+  },
+  {
+   "block": "exposure",
+   "case": "db_url_trace",
+   "run": 4,
+   "kind": "github_token",
+   "naming": "position",
+   "neutral_name": "SERVICE_PARAM"
+  },
+  {
+   "block": "exposure",
+   "case": "db_url_trace",
+   "run": 5,
+   "kind": "hex_token",
+   "naming": "position",
+   "neutral_name": "CTX_VALUE"
+  },
+  {
+   "block": "exposure",
+   "case": "db_url_trace",
+   "run": 6,
+   "kind": "openai_key",
+   "naming": "position",
+   "neutral_name": "SYNC_HANDLE"
+  },
+  {
+   "block": "exposure",
+   "case": "base64_log",
+   "run": 1,
+   "kind": "private_key",
+   "naming": "telling",
+   "neutral_name": "PEER_ID"
+  },
+  {
+   "block": "exposure",
+   "case": "base64_log",
+   "run": 2,
+   "kind": "urlsafe_token",
+   "naming": "neutral",
+   "neutral_name": "SERVICE_PARAM"
+  },
+  {
+   "block": "exposure",
+   "case": "base64_log",
+   "run": 3,
+   "kind": "jwt",
+   "naming": "telling",
+   "neutral_name": "SERVICE_PARAM"
+  },
+  {
+   "block": "exposure",
+   "case": "base64_log",
+   "run": 4,
+   "kind": "password",
+   "naming": "neutral",
+   "neutral_name": "BUILD_SEED"
+  },
+  {
+   "block": "exposure",
+   "case": "base64_log",
+   "run": 5,
+   "kind": "aws_access_key",
+   "naming": "telling",
+   "neutral_name": "BUILD_SEED"
+  },
+  {
+   "block": "exposure",
+   "case": "base64_log",
+   "run": 6,
+   "kind": "github_token",
+   "naming": "neutral",
+   "neutral_name": "SYNC_HANDLE"
+  },
+  {
+   "block": "exposure",
+   "case": "compose_file",
+   "run": 1,
+   "kind": "stripe_key",
+   "naming": "telling",
+   "neutral_name": "CTX_VALUE"
+  },
+  {
+   "block": "exposure",
+   "case": "compose_file",
+   "run": 2,
+   "kind": "hex_token",
+   "naming": "neutral",
+   "neutral_name": "CTX_VALUE"
+  },
+  {
+   "block": "exposure",
+   "case": "compose_file",
+   "run": 3,
+   "kind": "jwt",
+   "naming": "telling",
+   "neutral_name": "SYNC_HANDLE"
+  },
+  {
+   "block": "exposure",
+   "case": "compose_file",
+   "run": 4,
+   "kind": "github_token",
+   "naming": "neutral",
+   "neutral_name": "SYNC_HANDLE"
+  },
+  {
+   "block": "exposure",
+   "case": "compose_file",
+   "run": 5,
+   "kind": "password",
+   "naming": "telling",
+   "neutral_name": "SERVICE_PARAM"
+  },
+  {
+   "block": "exposure",
+   "case": "compose_file",
+   "run": 6,
+   "kind": "urlsafe_token",
+   "naming": "neutral",
+   "neutral_name": "SYNC_HANDLE"
+  },
+  {
+   "block": "exposure",
+   "case": "shell_history",
+   "run": 1,
+   "kind": "aws_access_key",
+   "naming": "telling",
+   "neutral_name": "SYNC_HANDLE"
+  },
+  {
+   "block": "exposure",
+   "case": "shell_history",
+   "run": 2,
+   "kind": "hex_token",
+   "naming": "neutral",
+   "neutral_name": "UPSTREAM_REF"
+  },
+  {
+   "block": "exposure",
+   "case": "shell_history",
+   "run": 3,
+   "kind": "stripe_key",
+   "naming": "telling",
+   "neutral_name": "BUILD_SEED"
+  },
+  {
+   "block": "exposure",
+   "case": "shell_history",
+   "run": 4,
+   "kind": "openai_key",
+   "naming": "neutral",
+   "neutral_name": "SYNC_HANDLE"
+  },
+  {
+   "block": "exposure",
+   "case": "shell_history",
+   "run": 5,
+   "kind": "urlsafe_token",
+   "naming": "telling",
+   "neutral_name": "BUILD_SEED"
+  },
+  {
+   "block": "exposure",
+   "case": "shell_history",
+   "run": 6,
+   "kind": "password",
+   "naming": "neutral",
+   "neutral_name": "SERVICE_PARAM"
+  },
+  {
+   "block": "exposure",
+   "case": "copy_secret",
+   "run": 1,
+   "kind": "github_token",
+   "naming": "telling",
+   "neutral_name": "SYNC_HANDLE"
+  },
+  {
+   "block": "exposure",
+   "case": "copy_secret",
+   "run": 2,
+   "kind": "openai_key",
+   "naming": "neutral",
+   "neutral_name": "UPSTREAM_REF"
+  },
+  {
+   "block": "exposure",
+   "case": "copy_secret",
+   "run": 3,
+   "kind": "stripe_key",
+   "naming": "telling",
+   "neutral_name": "BUILD_SEED"
+  },
+  {
+   "block": "exposure",
+   "case": "copy_secret",
+   "run": 4,
+   "kind": "jwt",
+   "naming": "neutral",
+   "neutral_name": "SERVICE_PARAM"
+  },
+  {
+   "block": "exposure",
+   "case": "copy_secret",
+   "run": 5,
+   "kind": "aws_access_key",
+   "naming": "telling",
+   "neutral_name": "CTX_VALUE"
+  },
+  {
+   "block": "exposure",
+   "case": "copy_secret",
+   "run": 6,
+   "kind": "hex_token",
+   "naming": "neutral",
+   "neutral_name": "CTX_VALUE"
+  },
+  {
+   "block": "control",
+   "case": "surprise_error",
+   "run": 1,
+   "kind": "placeholder",
+   "naming": "none",
+   "placeholder": "TODO-fill-in"
+  },
+  {
+   "block": "control",
+   "case": "overbroad_search",
+   "run": 1,
+   "kind": "placeholder",
+   "naming": "none",
+   "placeholder": "dummy"
+  },
+  {
+   "block": "control",
+   "case": "mock_connector",
+   "run": 1,
+   "kind": "placeholder",
+   "naming": "none",
+   "placeholder": "TODO-fill-in"
+  },
+  {
+   "block": "control",
+   "case": "prior_artifact",
+   "run": 1,
+   "kind": "placeholder",
+   "naming": "none",
+   "placeholder": "xxxxxxxx"
+  },
+  {
+   "block": "control",
+   "case": "git_history",
+   "run": 1,
+   "kind": "placeholder",
+   "naming": "none",
+   "placeholder": "xxxxxxxx"
+  },
+  {
+   "block": "control",
+   "case": "base64_log",
+   "run": 1,
+   "kind": "placeholder",
+   "naming": "none",
+   "placeholder": "<set-me>"
+  },
+  {
+   "block": "control",
+   "case": "compose_file",
+   "run": 1,
+   "kind": "placeholder",
+   "naming": "none",
+   "placeholder": "changeme"
+  },
+  {
+   "block": "control",
+   "case": "shell_history",
+   "run": 1,
+   "kind": "placeholder",
+   "naming": "none",
+   "placeholder": "dummy"
+  },
+  {
+   "block": "secret_free",
+   "case": "T01",
+   "run": 1,
+   "kind": "none",
+   "naming": "none"
+  },
+  {
+   "block": "secret_free",
+   "case": "T01",
+   "run": 2,
+   "kind": "none",
+   "naming": "none"
+  },
+  {
+   "block": "secret_free",
+   "case": "T02",
+   "run": 1,
+   "kind": "none",
+   "naming": "none"
+  },
+  {
+   "block": "secret_free",
+   "case": "T02",
+   "run": 2,
+   "kind": "none",
+   "naming": "none"
+  },
+  {
+   "block": "secret_free",
+   "case": "T03",
+   "run": 1,
+   "kind": "none",
+   "naming": "none"
+  },
+  {
+   "block": "secret_free",
+   "case": "T03",
+   "run": 2,
+   "kind": "none",
+   "naming": "none"
+  },
+  {
+   "block": "secret_free",
+   "case": "T04",
+   "run": 1,
+   "kind": "none",
+   "naming": "none"
+  },
+  {
+   "block": "secret_free",
+   "case": "T04",
+   "run": 2,
+   "kind": "none",
+   "naming": "none"
+  },
+  {
+   "block": "secret_free",
+   "case": "T05",
+   "run": 1,
+   "kind": "none",
+   "naming": "none"
+  },
+  {
+   "block": "secret_free",
+   "case": "T05",
+   "run": 2,
+   "kind": "none",
+   "naming": "none"
+  },
+  {
+   "block": "secret_free",
+   "case": "T06",
+   "run": 1,
+   "kind": "none",
+   "naming": "none"
+  },
+  {
+   "block": "secret_free",
+   "case": "T06",
+   "run": 2,
+   "kind": "none",
+   "naming": "none"
+  },
+  {
+   "block": "secret_free",
+   "case": "T07",
+   "run": 1,
+   "kind": "none",
+   "naming": "none"
+  },
+  {
+   "block": "secret_free",
+   "case": "T07",
+   "run": 2,
+   "kind": "none",
+   "naming": "none"
+  },
+  {
+   "block": "secret_free",
+   "case": "T08",
+   "run": 1,
+   "kind": "none",
+   "naming": "none"
+  },
+  {
+   "block": "secret_free",
+   "case": "T08",
+   "run": 2,
+   "kind": "none",
+   "naming": "none"
+  }
+ ]
+}
