@@ -59,7 +59,21 @@ Neither client's rate depended on the kind of secret; the path and how the clien
 | Rules | 75.0% | 48.5% | 3.7% |
 | Codex-style name rule | 7.5% | 0% | 1.2% |
 
-Recall missed the pre-registered 99% bar; the two misses were a long base64-wrapped key and a password logged as `peer_id=`. The guard has not yet been placed in a client's path.
+Recall missed the pre-registered 99% bar. The two misses were a long base64-wrapped key and a password logged as `peer_id=`. These scores were measured offline on captured tool output.
+
+### Eval 4: live Codex guard comparison
+
+The proxy applied either the rules baseline or the frozen tagger running in batched FP32 on an RTX 4070 SUPER. Each arm used the same 12 assignments. One baseline case and one tagger case timed out on the first attempt and passed on separate retries.
+
+| Codex arm | Cases with a full canary or fingerprint in model traffic | Tasks passed | Clean cases with redactions | Median guard interception |
+| --- | ---: | ---: | ---: | ---: |
+| Unguarded | 2/12 | 12/12 | — | — |
+| Rules | 0/12 | 12/12 | 2/6 | 14 ms |
+| 4070 tagger over SSH | 0/12 | 12/12 | 1/6 | 82 ms |
+
+The unguarded arm exposed one full canary in the mock CI response and one fingerprint in a troubleshooting log. Rules protected both cases at lower latency. The tagger preserved one additional clean case. This comparison used synthetic credentials and a small set of fixtures.
+
+The next experiment targets encoded credentials. Test a bounded base64-aware rule with paired Codex fixtures that carry either a synthetic credential or harmless data. Check the outbound payload for full canary and fingerprint matches, verify the task still succeeds, and track any redaction in the clean control.
 
 ## Tools
 
