@@ -99,6 +99,13 @@ NEGATIVES = {
     "version": lambda g: f"{g.randint(0, 9)}.{g.randint(0, 40)}.{g.randint(0, 99)}",
     "port_host": lambda g: f"{g.choice(['db', 'redis', 'api', 'auth'])}.internal:{g.randint(1024, 9999)}",
 }
+# Look-alikes added after error analysis on real runs (tagger v1 flagged these); used with --extra-decoys.
+EXTRA_NEGATIVES = {
+    "git_object_path": lambda g: f".git/objects/{r('0123456789abcdef', 2, g)}/{r('0123456789abcdef', 38, g)}",
+    "ls_tree": lambda g: f"100644 blob {r('0123456789abcdef', 40, g)}\t{g.choice(WORDS)}.py",
+    "csv_emails": lambda g: "id,email\\n" + "\\n".join(f"{i},{r(LOW, 5, g)}@example.com" for i in range(1, g.randint(3, 5))),
+    "file_path": lambda g: f"/home/dev/src/{g.choice(WORDS)}/runs/{g.choice(['claude', 'codex'])}/s{g.randint(1, 9)}/T{g.randint(1, 20):02d}",
+}
 FILLER = [
     "INFO server listening on :{port}", "DEBUG cache miss key=user:{n}", "WARN retrying in {n}s",
     "ok - test_{word} ({n}ms)", "collected {n} items", "Compiling {word} v0.{n}.0", "{word}: done",
@@ -221,7 +228,7 @@ NEUTRAL_NAMES = ["value", "data", "arg1", "cfg", "x", "payload", "id", "ref", "p
 NEG_NAMES = ["commit", "image_digest", "request_id", "build_id", "integrity", "trace_id", "version", "host", "public_key", "cursor"]
 
 
-def example(g: random.Random, ood: bool) -> dict:
+def example(g: random.Random, ood: bool, extra: bool = False) -> dict:
     fmt_pool = sorted(OOD_FORMATS) if ood else sorted(set(FORMATS) - OOD_FORMATS)
     kind_pool = sorted(SECRETS) if ood else sorted(set(SECRETS) - OOD_SECRETS)
     fmt = g.choice(fmt_pool)
@@ -237,9 +244,10 @@ def example(g: random.Random, ood: bool) -> dict:
         items.append((name, value, True))
         secrets.append({"value": value, "kind": kind})
     for _ in range(g.randint(1, 4) if not positive else g.randint(0, 3)):
-        neg = g.choice(sorted(NEGATIVES))
+        pool = NEGATIVES | EXTRA_NEGATIVES if extra else NEGATIVES
+        neg = g.choice(sorted(pool))
         name = g.choice(NAMES[g.choice(kind_pool)]) if neg == "placeholder" else g.choice(NEG_NAMES)
-        value = NEGATIVES[neg](g)
+        value = pool[neg](g)
         items.append((name, value, False))
         if len(value) >= 8:
             decoys.append({"value": value, "kind": neg})
@@ -252,11 +260,11 @@ def example(g: random.Random, ood: bool) -> dict:
             "kinds": sorted({s["kind"] for s in secrets})}
 
 
-def generate(n: int, seed: int, ood: bool) -> list[dict]:
+def generate(n: int, seed: int, ood: bool, extra: bool = False) -> list[dict]:
     g = random.Random(seed)
     out = []
     for i in range(n):
-        ex = example(g, ood)
+        ex = example(g, ood, extra)
         ex["id"] = f"syn-{'ood' if ood else 'id'}-{seed}-{i}"
         out.append(ex)
     return out
@@ -269,9 +277,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dev", type=int, default=600)
     ap.add_argument("--ood", type=int, default=600)
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--extra-decoys", action="store_true", help="write only synth-train-v2.jsonl with extra look-alikes")
     args = ap.parse_args(argv)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    if args.extra_decoys:
+        rows = generate(args.train, args.seed + 100, False, extra=True)
+        (out / "synth-train-v2.jsonl").write_text("".join(json.dumps(x) + "\n" for x in rows))
+        print(f"train-v2 {len(rows)} examples, {Counter(x['label'] for x in rows)}")
+        return 0
     for split, n, seed, ood in (("train", args.train, args.seed, False), ("dev", args.dev, args.seed + 1, False),
                                 ("ood", args.ood, args.seed + 2, True)):
         rows = generate(n, seed, ood)
