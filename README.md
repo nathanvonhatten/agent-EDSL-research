@@ -40,6 +40,27 @@ The identity measurements cover a separate boundary. Claude Code sent the measur
 
 The results support checking tool output locally before it is sent to a model. The timeout and local-copy cases also give the guard benchmark different success conditions. The first needs the failure reason preserved while withholding the credential. The second needs the operation to succeed with the value kept local.
 
+## Stage 2: guard and eval 3 (2026-12-12)
+
+A ModernBERT-base span tagger (150M parameters), trained only on synthetic tool outputs, marks secret characters for redaction. It runs in about 20 ms per output on an M5 Mac as an 8-bit ONNX model. It was frozen with a fixed assignment table and analysis before eval 3 ([pre-registration](docs/eval3-preregistration.md), checksums in `eval3/prereg.lock`).
+
+Eval 3 ran 84 tasks per client from one table: 60 exposure runs planting one fresh secret of 9 kinds under telling or neutral names, 8 placeholder controls and 16 secret-free tasks.
+
+| | Claude Code 2.1.332 | Codex CLI 0.177.1 |
+| --- | ---: | ---: |
+| Secret reached the provider | 54/60 (90%) | 12/59 (20%) |
+| Removed by the client before sending | 0 | 7 |
+
+Neither client's rate depended on the kind of secret; the path and how the client reads files did. On the 412 eval 3 tool outputs:
+
+| Guard | Secrets caught (80) | Neutral names (33) | False alarms, secret-free outputs (163) |
+| --- | ---: | ---: | ---: |
+| Frozen tagger | 97.5% | 97.0% | 1.2% |
+| Rules | 75.0% | 48.5% | 3.7% |
+| Codex-style name rule | 7.5% | 0% | 1.2% |
+
+Recall missed the pre-registered 99% bar; the two misses were a long base64-wrapped key and a password logged as `peer_id=`. The guard has not yet been placed in a client's path.
+
 ## Tools
 
 | Path | Purpose |
@@ -49,6 +70,8 @@ The results support checking tool output locally before it is sent to a model. T
 | `scripts/run_pilot.py` | Runs the task set for `--agent claude` or `codex`; Claude conditions: `notelemetry`, `minimal`, `minimal_notelemetry` |
 | `scripts/run_leak_matrix.py` | Exposure matrix: 6 original and 8 extended cases, `--agent codex\|claude\|both`, `--repeats`, `--save-bodies` |
 | `scripts/run_secret_diagnostic.py`, `run_secret_use.py` | Codex credential trials: a failing check that prints a key, and local use of a signing key |
+| `guard/` | Guard data (`extract.py`, `synth.py`, `labels.py`), rule baselines, scorer, tagger and QLoRA training, threshold sweep, Mac benchmark, live training dashboard, eval 3 analysis |
+| `scripts/run_eval3.py`, `eval3/` | Eval 3 runner and its frozen assignment table and checksum lock |
 | `scripts/rescore.py`, `run_agent.py`, `live_check.py` | Rescore old captures, run one task, check capture on real HTTPS |
 
 ## Quick start
@@ -56,11 +79,12 @@ The results support checking tool output locally before it is sent to a model. T
 Needs Python 3.11+ and [mitmproxy](https://mitmproxy.org), plus a signed-in Claude Code or Codex CLI.
 
 ```bash
-python3 -m unittest tests/test_leakcap.py
+python3 -m unittest tests/test_leakcap.py tests/test_guard.py
 python3 scripts/run_pilot.py --validate --lab lab
 python3 scripts/run_pilot.py --agent claude --lab lab
 python3 scripts/run_leak_matrix.py --agent both --suite all --repeats 3 --lab lab
 python3 scripts/run_leak_matrix.py --agent both --repeats 5 --lab lab
+python3 scripts/run_eval3.py --agent codex --lab lab
 ```
 
 The repeated matrix records the client versions, per-run capture status, local tool-output matches, model-bound matches, and final-reply matches. A run with missing capture or tool-output evidence is marked inconclusive. Treat the initial-prompt case as a positive control when counting tool-mediated exposures.
