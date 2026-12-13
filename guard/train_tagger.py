@@ -59,7 +59,8 @@ class Tagger:
             return []
         enc = self.tok(text, truncation=True, max_length=self.max_len, stride=self.stride, padding=True,
                        return_overflowing_tokens=True, return_offsets_mapping=True, return_tensors="pt")
-        logits = self.model(input_ids=enc["input_ids"].cuda(), attention_mask=enc["attention_mask"].cuda()).logits
+        dev = self.model.device
+        logits = self.model(input_ids=enc["input_ids"].to(dev), attention_mask=enc["attention_mask"].to(dev)).logits
         probs = logits.float().softmax(-1)[..., 1].cpu()
         mask = bytearray(len(text))
         for w in range(probs.shape[0]):
@@ -115,12 +116,13 @@ def main(argv=None):
     p = Progress(args.name, kind=f"span tagger · {args.train_file}", model=args.model, epochs=args.epochs)
     try:
         tok = AutoTokenizer.from_pretrained(args.model)
-        model = AutoModelForTokenClassification.from_pretrained(args.model, num_labels=2).cuda()
+        cuda = torch.cuda.is_available()  # otherwise an Apple GPU, in full precision
+        model = AutoModelForTokenClassification.from_pretrained(args.model, num_labels=2).to("cuda" if cuda else "mps")
         p.update(message="tokenizing", force=True)
         train = Rows(load(data / args.train_file), tok, args.max_len, args.stride)
         dev = Rows(load(data / "synth-dev.jsonl"), tok, args.max_len)
         targs = TrainingArguments(output_dir=str(out / "ckpt"), num_train_epochs=args.epochs, learning_rate=args.lr,
-                                  per_device_train_batch_size=args.batch, per_device_eval_batch_size=32, bf16=True,
+                                  per_device_train_batch_size=args.batch, per_device_eval_batch_size=32, bf16=cuda,
                                   warmup_steps=max(1, int(0.06 * args.epochs * len(train) / args.batch)), weight_decay=0.01, logging_steps=10, eval_strategy="epoch",
                                   save_strategy="no", report_to=[], disable_tqdm=True)
         trainer = Trainer(model=model, args=targs, train_dataset=train, eval_dataset=dev,

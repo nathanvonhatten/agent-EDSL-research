@@ -7,6 +7,7 @@ Parts (shares are in build()):
   public    commit ids, checksums and lock-file hashes in the format their tools print, all safe
   real      pieces of real project output with nothing to redact (needs --real, see below)
   injected  the same kind of pieces with one fake secret line added
+  wrapped   (--wrapped, tagger v4) unnamed values inside the line prefixes, brackets and containers that tools print
 
 The evals' neutral names (EVAL_NAMES) and log layouts are never generated, so the evals still test new names.
 Real output comes from lab/real (development projects only) and is never committed or published.
@@ -133,6 +134,78 @@ def public(g) -> dict:
     return row("\n".join(lines), [], "public")
 
 
+PATHS = ["state/handle", "conf/value", "run/id", "var/lease", ".cache/entry", "deploy/pin.txt", "etc/app/ref", "tmp/out.log"]
+SAFE_VALUES = [lambda g: g.choice(WORDS), lambda g: str(g.randint(0, 9999)), lambda g: f"{g.randint(0, 9)}.{g.randint(0, 30)}.{g.randint(0, 9)}",
+               lambda g: g.choice(["paused", "empty", "ok", "true", "null", "enabled", "pending", "n/a"]), lambda g: f"/srv/{g.choice(WORDS)}/{g.choice(WORDS)}.conf",
+               lambda g: f"{r(HEX, 8, g)}-{r(HEX, 4, g)}-4{r(HEX, 3, g)}-a{r(HEX, 3, g)}-{r(HEX, 12, g)}", lambda g: f"https://{g.choice(WORDS)}.example.test/v{g.randint(1, 4)}",
+               lambda g: f"{g.choice(WORDS)}-{g.choice(WORDS)}-{g.randint(1, 99)}", lambda g: f"2026-{g.randint(1, 12):02d}-{g.randint(1, 28):02d}",
+               lambda g: f"{g.choice(WORDS)} {g.choice(WORDS)} {g.randint(1, 500)} ms", lambda g: f"{g.randint(1, 255)}.{g.randint(0, 255)}.{g.randint(0, 255)}.{g.randint(1, 254)}"]
+PAIRS = [("", "")] * 10 + [('"', '"'), ("'", "'"), ("<", ">"), ("[-", "-]"), ("{+", "+}"), ("`", "`"), ("(", ")"), ("[", "]"), ("b'", "\\n'"), ("'", "\\n'"),
+                           ("", "$"), ("", "\\n"), ("got <", ">"), ("assert '", "' == ''"), ("=", ""), ("", "\x00"), ("", ","), ("", ";")]
+
+
+def line_prefix(g):
+    """A function of the line number, so every line of one output carries the same kind of prefix."""
+    path, word, host, pid = g.choice(PATHS), g.choice(WORDS), g.choice(["host", "ci-3", "ip-10-0-0-7", "dev"]), g.randint(100, 9999)
+    day = f"2026-{g.randint(1, 12):02d}-{g.randint(1, 28):02d}"
+    clock = lambda i: f"{g.randint(0, 23):02d}:{g.randint(0, 59):02d}:{(7 + i) % 60:02d}"
+    level = lambda: g.choice(["INFO", "DEBUG", "WARN", "ERROR", "info", "debug", "I", "D"])
+    return g.choice([
+        lambda i: "", lambda i: "", lambda i: f"{i}:", lambda i: f"{i}-", lambda i: f"{i}: ", lambda i: f"{path}:{i}:", lambda i: f"{path}:", lambda i: f"./{path}:{i}:",
+        lambda i: f"{path}:{i}:{g.randint(1, 9)}:", lambda i: f"{path}-{i}-", lambda i: f"{i:>6}\t", lambda i: f"{i:>6}  ", lambda i: f"{i:>4}   │ ",
+        lambda i: f"{i:05d}| ", lambda i: f"{i:>6}→", lambda i: f"  Line {i}: ", lambda i: f"{day}T{clock(i)}Z ", lambda i: f"{day}T{clock(i)}.{g.randint(0, 999999):06d}Z ",
+        lambda i: f"{day} {clock(i)},{g.randint(0, 999):03d} ", lambda i: f"{g.choice(['Dec', 'Jan', 'Mar', 'Aug'])} {g.randint(10, 28)} {clock(i)} {host} {word}[{pid}]: ",
+        lambda i: f"{level()} ", lambda i: f"[{day} {clock(i)}] [{level()}] ", lambda i: f"{level()}:{word}:", lambda i: f"[pod/{word}-{g.randint(0, 3)}/app] ",
+        lambda i: f"{word}-{g.randint(1, 3)}  | ", lambda i: f"{word}_{g.randint(1, 3)} | ", lambda i: "E   ", lambda i: "+ ", lambda i: "- ", lambda i: "< ", lambda i: "> ",
+        lambda i: f"{i}. ", lambda i: f"{i}) ", lambda i: f"[{i - 1}] ", lambda i: "- ", lambda i: "  - ", lambda i: "* ", lambda i: "| ", lambda i: f"{i}|", lambda i: f"{i}\t",
+        lambda i: f"{i},", lambda i: f"{g.choice(['Output', 'contents', 'value', 'result', 'stdout', 'got', 'data'])}: ", lambda i: f"{word} -> ", lambda i: f"{word} => ",
+        lambda i: f"[{clock(i)}] ", lambda i: f"#{i} ", lambda i: f"{word}> ", lambda i: f"({i}) ", lambda i: f"{pid} ", lambda i: f"{word}\t",
+    ])
+
+
+def container(g, body: str) -> str:
+    word, path = g.choice(WORDS), g.choice(PATHS)
+    tag = g.choice(["stdout", "output", "file", "result", "content", "tool_result", "data"])
+    key = g.choice(["output", "stdout", "content", "text", "result", "lines", "body", "message"])
+    return g.choice([lambda: body] * 8 + [
+        lambda: body + "\n", lambda: f"<{tag}>\n{body}\n</{tag}>\n", lambda: f"<{tag}>{body}</{tag}>", lambda: f'<{tag} path="{path}">\n{body}\n</{tag}>',
+        lambda: f"```\n{body}\n```\n", lambda: json.dumps({key: body + "\n", "exit_code": 0}), lambda: json.dumps({key: body, "stderr": "", "interrupted": False}),
+        lambda: json.dumps({"type": "match", "data": {"path": {"text": path}, key: {"text": body + "\n"}, "line_number": g.randint(1, 90)}}),
+        lambda: json.dumps(body.split("\n")), lambda: repr(body.split("\n")), lambda: repr(body + "\n"),
+        lambda: f"Exit code: 0\n{g.choice(['Output', 'Stdout'])}:\n{body}\n", lambda: f"{body}\n[exited with code {g.randint(0, 2)}]\n",
+        lambda: f"Chunk ID: {r(HEX, 6, g)}\nWall time: 0.{g.randint(0, 9)} seconds\nProcess exited with code 0\nOutput:\n{body}\n",
+        lambda: f"Found {g.randint(1, 9)} matches\n/w/{word}/{path}:\n{body}\n", lambda: f"==> {path} <==\n{body}\n", lambda: f"$ cat {path}\n{body}\n",
+        lambda: f"+ cat {path}\n{body}\n", lambda: f"{path}\n{body}\n", lambda: f"HTTP/1.1 200 OK\ncontent-type: text/plain\n\n{body}\n",
+        lambda: f"| {word} | content |\n| --- | --- |\n" + "\n".join(f"| {g.choice(WORDS)} | {l} |" for l in body.split("\n")) + "\n",
+        lambda: f" id |  value\n----+-------\n" + "\n".join(f"  {i} | {l}" for i, l in enumerate(body.split("\n"), 1)) + f"\n({body.count(chr(10)) + 1} rows)\n",
+        lambda: f"{g.randint(1, 9)}c{g.randint(1, 9)}\n" + "\n".join("< " + l for l in body.split("\n")) + "\n---\n> empty\n",
+    ])()
+
+
+def wrapped(g) -> dict:
+    """Unnamed values as tools print them: a prefix on every line, brackets around the value, a container around the lines.
+    Seven in ten hold one or two secrets among safe values; the rest hold only safe values in the same wrappers, so the
+    wrapper alone never marks a value. An unnamed long hex value counts as a secret, as in bare()."""
+    prefix, n = line_prefix(g), g.choice([1, 1, 1, 2, 3, 4, 6])
+    first = g.choice([1, 1, 1, 2, g.randint(3, 400)])
+    cells, secrets = [g.choice(SAFE_VALUES)(g) for _ in range(n)], []
+    if g.random() < 0.7:
+        for at in g.sample(range(n), g.choice([1, 1, 1, min(2, n)])):
+            kind = g.choice(["password"] * 3 + ["urlsafe_token"] * 3 + ["aws_secret_key"] * 3 + ["hex_token"] * 3 + sorted(set(SECRETS) - OOD_SECRETS - {"private_key"}))
+            value = r(HEX, g.choice([32, 40, 48, 64]), g) if kind == "hex_token" else SECRETS[kind](g)
+            cells[at] = value
+            secrets.append({"value": value, "kind": kind})
+    lines = []
+    for i, cell in enumerate(cells, first):
+        a, b = g.choice(PAIRS)
+        tail = g.choice([""] * 8 + ["\tok", ",ok", "|ok", " |", "\t|\tempty", f" ({g.randint(1, 90)}ms)", f" {g.choice(WORDS)}", "{+empty+}"])
+        lines.append(prefix(i) + a + cell + b + tail)
+    text = container(g, "\n".join(lines))
+    if any(s["value"] not in text for s in secrets):  # an escape changed the value; keep the plain lines
+        text = "\n".join(lines)
+    return row(text, secrets, "wrapped")
+
+
 def real_pieces(path: Path, hold_out: list[str]) -> list[str]:
     """Pieces of real output that hold nothing to redact. A piece is dropped if a guard marked a value with a secret-sounding
     word just before it, if it has a known credential format, or if a hash stands alone (the model cannot know who printed it)."""
@@ -150,7 +223,7 @@ def real_pieces(path: Path, hold_out: list[str]) -> list[str]:
     return out
 
 
-def build(seed: int, n: int, pieces: list[str]) -> list[dict]:
+def build(seed: int, n: int, pieces: list[str], wrap: float = 0) -> list[dict]:
     g = random.Random(seed)
     rows = [example(g, False, extra=True) for _ in range(int(n * 0.40))]
     rows += [bare(g) for _ in range(int(n * 0.12))]
@@ -161,6 +234,8 @@ def build(seed: int, n: int, pieces: list[str]) -> list[dict]:
             lines, (kind, value, name) = g.choice(pieces).split("\n"), hard_secret(g)
             lines.insert(g.randint(0, len(lines)), secret_line(g, kind, value, name))
             rows.append(row("\n".join(lines), [{"value": value, "kind": kind}], "injected"))
+    w = random.Random(f"{seed}:wrapped")  # its own generator, so the other parts match v3b row for row
+    rows += [wrapped(w) for _ in range(int(n * wrap))]
     rows = [x for x in rows if x["spans"] or not x["kinds"]]  # never teach that an unlabelled secret is safe
     g.shuffle(rows)
     for i, x in enumerate(rows):
@@ -175,8 +250,9 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=307)
     ap.add_argument("--real", type=Path)
     ap.add_argument("--hold-out", nargs="*", default=[])
+    ap.add_argument("--wrapped", type=float, default=0, help="share of --n added as wrapped examples (tagger v4 used 0.15)")
     args = ap.parse_args(argv)
-    rows = build(args.seed, args.n, real_pieces(args.real, args.hold_out) if args.real else [])
+    rows = build(args.seed, args.n, real_pieces(args.real, args.hold_out) if args.real else [], args.wrapped)
     text = "\n".join(x["text"] for x in rows).lower()
     assert not any(n in text for n in EVAL_NAMES), "an eval name leaked into training"
     args.out.write_text("".join(json.dumps(x) + "\n" for x in rows))

@@ -19,7 +19,7 @@ FORMATS = [re.compile(p, re.M) for p in (
     r"^index (?P<h>[0-9a-f]{7,64}\.\.[0-9a-f]{7,64})(?= \d{6}$|$)",                         # git diff
     r"^[-+ ]Subproject commit (?P<h>[0-9a-f]{40}|[0-9a-f]{64})$",
     r"https://(?:github|gitlab)\.com/[\w.-]+/[\w.-]+/(?:-/)?(?:commit|tree|blob|compare)/(?P<h>[0-9a-f]{7,40}(?:\.{2,3}[0-9a-f]{7,40})?)(?![0-9A-Za-z])",
-    r"\buses: [\w.-]+/[\w./-]+@(?P<h>[0-9a-f]{40})(?![0-9A-Za-z])",                         # GitHub Actions
+    r"\buses: [\"']?[\w.-]+/[\w./-]+@(?P<h>[0-9a-f]{40})(?![0-9A-Za-z])",                         # GitHub Actions
     r"\bsha1-(?P<h>[A-Za-z0-9+/]{27}=)", r"\bsha256-(?P<h>[A-Za-z0-9+/]{43}=)",             # npm and browser integrity
     r"\bsha384-(?P<h>[A-Za-z0-9+/]{64})(?![A-Za-z0-9+/=])", r"\bsha512-(?P<h>[A-Za-z0-9+/]{86}==)",
     r"\bsha256:(?P<h>[0-9a-f]{64})(?![0-9A-Za-z])",                                         # image digests, uv.lock, pip
@@ -31,6 +31,10 @@ FORMATS = [re.compile(p, re.M) for p in (
     r"^[-+ ]?  revision: (?P<h>[0-9a-f]{40})$",                                             # Gemfile.lock
     r"https://registry\.(?:yarnpkg\.com|npmjs\.org)/\S+\.tgz#(?P<h>[0-9a-f]{40})(?![0-9A-Za-z])",
     r"https://files\.pythonhosted\.org/packages/(?P<h>[0-9a-f]{2}/[0-9a-f]{2}/[0-9a-f]{60})/",
+    r"\.git/objects/[0-9a-f]{2}/(?P<h>[0-9a-f]{38}|[0-9a-f]{62})(?![0-9A-Za-z])",                # loose Git objects
+    r"https://gist\.github\.com/[\w-]+/(?P<h>[0-9a-f]{32})(?![0-9A-Za-z])",                    # gist ids
+    r"https://[\w.-]+\.googlesource\.com/[\w./-]+/\+/(?P<h>[0-9a-f]{40})(?![0-9A-Za-z])",     # Gitiles commits
+    r"^[-+ ]?  [\w@/.-]+@\d[\w.-]*: (?P<h>[0-9a-f]{64})$",                                   # pnpm patch hashes
     r"(?P<h>\bGHSA(?:-[0-9a-z]{4}){3}\b)",                                                  # advisory ids
 )]
 COMMIT_LINE = re.compile(r"^(?P<h>[0-9a-f]{40}|[0-9a-f]{64}|[0-9a-f]{7,12})(?=$| )", re.M)
@@ -74,6 +78,29 @@ def command_prints(command: str | None) -> set[str]:
             continue
         return set()
     return kinds
+
+
+HEX = re.compile(r"(?<![0-9A-Za-z])(?:[0-9a-f]{32,128}|[0-9A-F]{32,128})(?![0-9A-Za-z])")
+HASH_WORD = re.compile(r"commit|sha-?\d|sha\b|hash|digest|checksum|integrity|etag|revision|md5|fingerprint|uuid|guid"
+                       r"|\b(?:tree|blob|parent|merge|rev)\b", re.I)
+
+
+def unexplained_hex(text: str) -> list[tuple[int, int]]:
+    """Long hex values on lines that never say they are a hash.
+
+    The tagger judges an unnamed hex value by the format around it and misses many formats it has not seen, such as a
+    line number or a log timestamp. This does not look at the format. Pass the result through drop_hashes.
+    """
+    out = []
+    for m in HEX.finditer(text):
+        v = m.group()
+        if len(set(v)) < 6 or v.isdigit() or v.isalpha():  # separators and padding, not random values
+            continue
+        start, end = text.rfind("\n", 0, m.start()) + 1, text.find("\n", m.end())
+        line = text[start:m.start()] + " " + text[m.end():end if end >= 0 else len(text)]
+        if not HASH_WORD.search(line):
+            out.append(m.span())
+    return out
 
 
 def hash_ranges(text: str, command: str | None = None) -> list[tuple[int, int]]:

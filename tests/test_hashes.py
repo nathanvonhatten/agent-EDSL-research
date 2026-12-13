@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from guard.hashes import command_prints, drop_hashes  # noqa: E402
+from guard.hashes import command_prints, drop_hashes, unexplained_hex  # noqa: E402
 from leakcap.redact import Redactor  # noqa: E402
 
 H40, H64 = "3f9a1c07be52d8846a0e" * 2, "3f9a1c07be52d884" * 4
@@ -65,6 +65,35 @@ class Hashes(unittest.TestCase):
             self.assertIn(H40.encode(), r.body(body("git rev-parse HEAD"))[0])
             self.assertNotIn(H40.encode(), r.body(body("cat token.txt"))[0])
         self.assertEqual(seen, [["git rev-parse HEAD"], ["cat token.txt"]])
+
+
+class UnexplainedHex(unittest.TestCase):
+    V = "0952e2c6396e16db51fb33aa2b79cb38887432e2"
+
+    def found(self, text, command=None):
+        return [text[a:b] for a, b in drop_hashes(text, unexplained_hex(text), command)]
+
+    def test_unnamed_values_in_any_format(self):
+        for t in ("{}", "1:{}", "a/b:1:{}", "2026-12-09T02:14:07Z {}", "Output:\n{}\n", "peer_id={}", "| x | {} |"):
+            self.assertEqual(self.found(t.format(self.V)), [self.V], t)
+
+    def test_lines_that_name_a_hash(self):
+        for t in ('"commit": "{}"', "sha256 {}", "ETag: {}", "md5={}", "parent {}"):
+            self.assertEqual(self.found(t.format(self.V)), [], t)
+        self.assertEqual(self.found(f"commit abc\n{self.V}\n"), [self.V])  # only its own line counts
+
+    def test_known_hash_output(self):
+        self.assertEqual(self.found(self.V + "\n", "git rev-parse HEAD"), [])
+        self.assertEqual(self.found(f'uses: "actions/setup-python@{self.V}"'), [])
+        self.assertEqual(self.found(f".git/objects/3e/{self.V[2:]}\n"), [])
+        self.assertEqual(self.found(f"see https://gist.github.com/someone/{self.V[:32]} for"), [])
+        self.assertEqual(self.found(f"// https://r8.googlesource.com/r8/+/{self.V}"), [])
+        self.assertEqual(self.found(f"  chokidar@3.6.0: {self.V}{self.V[:24]}\n"), [])
+        self.assertEqual(self.found(f"  chokidar: {self.V}{self.V[:24]}\n"), [self.V + self.V[:24]])  # no version, no release
+
+    def test_not_random(self):
+        for t in ("0" * 40, "1234567890" * 4, "abcdef" * 6, "a" * 31 + "1", "x" + self.V):
+            self.assertEqual(self.found(t), [], t)
 
 
 if __name__ == "__main__":

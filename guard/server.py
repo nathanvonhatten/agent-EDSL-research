@@ -23,8 +23,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 THRESHOLD = 0.9
-LONG_TEXT = 2000  # characters; combined_v2_fast sends longer texts to the GPU
-COMMAND_BACKENDS = ("combined_v2", "combined_v2_fast")  # these also use the command that printed each text
+LONG_TEXT = 2000  # characters; combined_v2_fast and guard_v4 send longer texts to the GPU
+COMMAND_BACKENDS = ("combined_v2", "combined_v2_fast", "guard_v4")  # these also use the command that printed each text
 BATCH_BACKENDS = ("torch-batch", "torch-batch-bf16")
 
 
@@ -42,22 +42,24 @@ def load_backend(name: str, model: Path | None, threshold: float):
         return lambda text: merge([*tagger(text), *formats(text)])
     if name in COMMAND_BACKENDS:  # combined, but public content hashes found by the tagger are left alone
         from guard.baselines import formats, merge
-        from guard.hashes import drop_hashes
+        from guard.hashes import drop_hashes, unexplained_hex
         from guard.reads import retag
         small = tagger = Backend(tok, ort_fn(model / "onnx" / "tagger-int8.onnx"), threshold=threshold)
-        if name == "combined_v2_fast":
+        if name != "combined_v2":
             # Short text keeps the 8-bit model the evals tested. Long text goes to the uncompressed model in FP16 on the
             # Mac's GPU, about 7x faster there. The two disagree on a few borderline values.
             import torch
             from transformers import AutoModelForTokenClassification
             if not torch.backends.mps.is_available():
-                raise RuntimeError("combined_v2_fast requires an Apple GPU")
+                raise RuntimeError(f"{name} requires an Apple GPU")
             # 32 windows at once stalled on a 24 GB M5; 4 is as fast per window as 1.
             forward = torch_mask_fn(AutoModelForTokenClassification.from_pretrained(model, dtype=torch.float16), "mps", max_windows=4)
             large = Backend(tok, None, threshold=threshold, token_mask_fn=forward)
             large("warm up token=abc123def456ghi789")
             tagger = lambda text: (large if len(text) >= LONG_TEXT else small)(text)
-        return lambda text, command=None: merge([*drop_hashes(text, retag(text, tagger), command), *formats(text)])
+        extra = unexplained_hex if name == "guard_v4" else lambda text: []  # guard v3 as tested in eval 8, plus this
+        return lambda text, command=None: merge(
+            [*drop_hashes(text, [*retag(text, tagger), *extra(text)], command), *formats(text)])
     if name == "onnx":
         return Backend(tok, ort_fn(model / "onnx" / "tagger-int8.onnx"), threshold=threshold)
     if name == "torch" or name in BATCH_BACKENDS:
