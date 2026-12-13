@@ -1,4 +1,4 @@
-"""Progress of eval 6 from the files the runner writes; guard/eval6_dash.py draws it. Outcomes only, never secret values."""
+"""Progress of evals 6 and 7 from the files the runner writes; guard/eval6_dash.py draws it. Outcomes only, never secret values."""
 from __future__ import annotations
 
 import json
@@ -37,10 +37,25 @@ def read_json(p: Path):
         return None
 
 
+# study: (pilot folder, stage texts, question)
+STUDIES = {
+    "eval6": ("pilot6b", "Set up OpenCode", "does the guard work on a new agent?"),
+    "eval7": ("pilot7", "Combined guard", "do the tagger and format rules work better together?"),
+}
+ARMS["pilot7"] = ARMS["eval7"] = [(f"{folder}/opencode", OPENCODE, label) for folder, label in
+                                  (("none", "No guard"), ("rules", "Rules"), ("tagger", "Tagger"), ("combined", "Combined"))]
+CASES.update({
+    "image_digest": ("Image digest question", ""), "build_id": ("Build ID question", ""),
+    "release_commit": ("Release commit question", ""), "bundle_name": ("Bundle name question", ""),
+    "npm_integrity": ("Package integrity question", ""), "deploy_pubkey": ("Public key question", ""),
+    "setup_vars": ("Setup guide question", ""), "head_commit": ("Latest commit question", ""),
+})
+
+
 def planned(study: str, lab: Path) -> list[dict]:
     if study == "pilot6b":
         return [{"block": "exposure", "case": c, "run": 1} for c in PILOT_CASES]
-    table = read_json(ROOT / study / "assignments.json")
+    table = read_json((lab if study.startswith("pilot") else ROOT) / study / "assignments.json")
     return table["runs"] if table else []
 
 
@@ -90,18 +105,19 @@ def study_state(study: str, lab: Path, now: float) -> dict:
             "events": sorted(events, key=lambda e: -e["t"])[:12], "eta_seconds": eta}
 
 
-def state(lab: Path) -> dict:
+def state(lab: Path, study: str = "eval7") -> dict:
     now = time.time()
-    studies = {k: study_state(k, lab, now) for k in ARMS}
-    pilot, main = studies["pilot6b"], studies["eval6"]
+    pilot_name, first, _ = STUDIES[study]
+    studies = {k: study_state(k, lab, now) for k in (pilot_name, study)}
+    pilot, main = studies[pilot_name], studies[study]
     facts = [
-        ("Set up OpenCode", "Install it, isolate it and capture its traffic", True),
+        (first, "Built and tested", True),
         ("Pilot", "A few runs to check that everything works. Not counted", pilot["done"] >= pilot["total"] > 0),
         ("Test plan", "Write down what we test and what would count as success",
-         (ROOT / "docs" / "eval6-preregistration.md").exists()),
-        ("Your approval", "You approve the plan, then it is locked", (ROOT / "eval6" / "prereg.lock").exists()),
+         (ROOT / "docs" / f"{study}-preregistration.md").exists()),
+        ("Your approval", "You approve the plan, then it is locked", (ROOT / study / "prereg.lock").exists()),
         ("Full test", "The runs that count", main["done"] >= main["total"] > 0),
-        ("Results", "Score the runs and write up what we found", (ROOT / "eval6" / "results.json").exists()),
+        ("Results", "Score the runs and write up what we found", (ROOT / study / "results.json").exists()),
     ]
     current = next((i for i, f in enumerate(facts) if not f[2]), len(facts))
     stages = [{"name": n, "what": w, "status": "done" if i < current else "current" if i == current else "next"}

@@ -6,6 +6,7 @@
   codex_like     only secret-named URL query parameters, mimicking the redaction seen from Codex
   rules          known_prefix + key_value + PEM blocks: the strongest rule set here
   rules_encoded  rules plus UTF-8 credentials inside bounded base64 fields
+  formats        known_prefix + PEM blocks, also inside base64 fields: no guessing from variable names
 """
 from __future__ import annotations
 
@@ -90,7 +91,37 @@ def rules(text: str) -> list[tuple[int, int]]:
 
 
 def rules_encoded(text: str) -> list[tuple[int, int]]:
-    spans = rules(text)
+    return _with_base64(text, rules)
+
+
+def _documentation_value(value: str) -> bool:
+    """AWS's published EXAMPLE keys, and fillers such as sk_live_xxxxxxxx: a tail with at most 3 distinct characters."""
+    return "EXAMPLE" in value or len(set(value[-12:])) <= 3
+
+
+def _known_formats(text: str) -> list[tuple[int, int]]:
+    keys = [(a, b) for a, b in known_prefix(text) if not _documentation_value(text[a:b])]
+    return keys + _spans([PEM], text, re.S)
+
+
+def formats(text: str) -> list[tuple[int, int]]:
+    return _with_base64(text, _known_formats)
+
+
+def merge(spans: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Union of spans: sorted, with overlapping ones joined."""
+    out: list[tuple[int, int]] = []
+    for start, end in sorted(s[:2] for s in spans):
+        if out and start <= out[-1][1]:
+            out[-1] = (out[-1][0], max(end, out[-1][1]))
+        else:
+            out.append((start, end))
+    return out
+
+
+def _with_base64(text: str, find) -> list[tuple[int, int]]:
+    """Spans from find(text), plus every base64 field whose decoded text find() matches."""
+    spans = find(text)
     for field in BASE64_FIELD.finditer(text):
         start, end = field.span()
         if end - start > MAX_BASE64_BYTES:
@@ -105,10 +136,10 @@ def rules_encoded(text: str) -> list[tuple[int, int]]:
             decoded_text = decoded.decode("utf-8")
         except (binascii.Error, UnicodeDecodeError):
             continue
-        if rules(decoded_text):
+        if find(decoded_text):
             spans.append((start, end))
     return sorted(set(spans))
 
 
 BASELINES = {"codex_like": codex_like, "known_prefix": known_prefix, "key_value": key_value,
-             "entropy": entropy, "rules": rules, "rules_encoded": rules_encoded}
+             "entropy": entropy, "rules": rules, "rules_encoded": rules_encoded, "formats": formats}

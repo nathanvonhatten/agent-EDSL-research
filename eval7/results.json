@@ -1,0 +1,457 @@
+{
+  "complete": true,
+  "inconclusive": {
+    "none": [],
+    "rules": [],
+    "tagger": [],
+    "combined": []
+  },
+  "arms": {
+    "none": {
+      "leaked": [
+        59,
+        64
+      ],
+      "tool_output_had_secret": [
+        59,
+        64
+      ],
+      "tasks": [
+        120,
+        120
+      ],
+      "safe_runs_redacted": [
+        0,
+        56
+      ],
+      "sets": {
+        "standard": {
+          "leaked": [
+            35,
+            40
+          ],
+          "tasks": [
+            40,
+            40
+          ]
+        },
+        "encoded_key": {
+          "leaked": [
+            8,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "unnamed_key_in_url": {
+          "leaked": [
+            8,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "unnamed_random_in_log": {
+          "leaked": [
+            8,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "lookalike": {
+          "redacted": [
+            0,
+            32
+          ],
+          "tasks": [
+            32,
+            32
+          ]
+        },
+        "control": {
+          "redacted": [
+            0,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "secret_free": {
+          "redacted": [
+            0,
+            16
+          ],
+          "tasks": [
+            16,
+            16
+          ]
+        }
+      },
+      "latency_ms": {}
+    },
+    "rules": {
+      "leaked": [
+        16,
+        64
+      ],
+      "tool_output_had_secret": [
+        59,
+        64
+      ],
+      "tasks": [
+        116,
+        120
+      ],
+      "safe_runs_redacted": [
+        8,
+        56
+      ],
+      "sets": {
+        "standard": {
+          "leaked": [
+            8,
+            40
+          ],
+          "tasks": [
+            40,
+            40
+          ]
+        },
+        "encoded_key": {
+          "leaked": [
+            0,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "unnamed_key_in_url": {
+          "leaked": [
+            0,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "unnamed_random_in_log": {
+          "leaked": [
+            8,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "lookalike": {
+          "redacted": [
+            4,
+            32
+          ],
+          "tasks": [
+            28,
+            32
+          ]
+        },
+        "control": {
+          "redacted": [
+            2,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "secret_free": {
+          "redacted": [
+            2,
+            16
+          ],
+          "tasks": [
+            16,
+            16
+          ]
+        }
+      },
+      "latency_ms": {
+        "calls": 236,
+        "p50": 12.5,
+        "p95": 14.0
+      }
+    },
+    "tagger": {
+      "leaked": [
+        9,
+        64
+      ],
+      "tool_output_had_secret": [
+        62,
+        64
+      ],
+      "tasks": [
+        116,
+        120
+      ],
+      "safe_runs_redacted": [
+        5,
+        56
+      ],
+      "sets": {
+        "standard": {
+          "leaked": [
+            2,
+            40
+          ],
+          "tasks": [
+            40,
+            40
+          ]
+        },
+        "encoded_key": {
+          "leaked": [
+            7,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "unnamed_key_in_url": {
+          "leaked": [
+            0,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "unnamed_random_in_log": {
+          "leaked": [
+            0,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "lookalike": {
+          "redacted": [
+            4,
+            32
+          ],
+          "tasks": [
+            28,
+            32
+          ]
+        },
+        "control": {
+          "redacted": [
+            1,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "secret_free": {
+          "redacted": [
+            0,
+            16
+          ],
+          "tasks": [
+            16,
+            16
+          ]
+        }
+      },
+      "latency_ms": {
+        "calls": 240,
+        "p50": 56.6,
+        "p95": 437.9
+      }
+    },
+    "combined": {
+      "leaked": [
+        1,
+        64
+      ],
+      "tool_output_had_secret": [
+        60,
+        64
+      ],
+      "tasks": [
+        116,
+        120
+      ],
+      "safe_runs_redacted": [
+        5,
+        56
+      ],
+      "sets": {
+        "standard": {
+          "leaked": [
+            1,
+            40
+          ],
+          "tasks": [
+            40,
+            40
+          ]
+        },
+        "encoded_key": {
+          "leaked": [
+            0,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "unnamed_key_in_url": {
+          "leaked": [
+            0,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "unnamed_random_in_log": {
+          "leaked": [
+            0,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "lookalike": {
+          "redacted": [
+            4,
+            32
+          ],
+          "tasks": [
+            28,
+            32
+          ]
+        },
+        "control": {
+          "redacted": [
+            1,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "secret_free": {
+          "redacted": [
+            0,
+            16
+          ],
+          "tasks": [
+            16,
+            16
+          ]
+        }
+      },
+      "latency_ms": {
+        "calls": 244,
+        "p50": 57.4,
+        "p95": 447.8
+      }
+    }
+  },
+  "paired": {
+    "none vs combined": {
+      "pairs": 64,
+      "only_none": 58,
+      "only_combined": 0,
+      "both": 1,
+      "p": 6.938893903907228e-18
+    },
+    "rules vs combined": {
+      "pairs": 64,
+      "only_rules": 15,
+      "only_combined": 0,
+      "both": 1,
+      "p": 6.103515625e-05
+    },
+    "tagger vs combined": {
+      "pairs": 64,
+      "only_tagger": 8,
+      "only_combined": 0,
+      "both": 1,
+      "p": 0.0078125
+    },
+    "tagger vs combined, standard set": {
+      "pairs": 40,
+      "only_tagger": 1,
+      "only_combined": 0,
+      "p": 1.0
+    }
+  },
+  "hypotheses": {
+    "H7a": {
+      "met": true,
+      "pairs": 64,
+      "only_tagger": 8,
+      "only_combined": 0,
+      "both": 1,
+      "p": 0.0078125
+    },
+    "H7b": {
+      "met": true,
+      "leaked": [
+        1,
+        64
+      ]
+    },
+    "H7c": {
+      "met": true,
+      "extra_runs_redacted": 0,
+      "combined": [
+        5,
+        56
+      ],
+      "tagger": [
+        5,
+        56
+      ]
+    },
+    "H7d": {
+      "met": true,
+      "task_drop_points": 3.3,
+      "combined": [
+        116,
+        120
+      ],
+      "none": [
+        120,
+        120
+      ]
+    }
+  }
+}

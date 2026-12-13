@@ -143,6 +143,40 @@ Eval 6 ran the frozen tagger, unchanged, on OpenCode 2.5.1, and on Claude Code w
 
 **Limits.** The fixtures are built to expose secrets. The two clients also differed in sandboxing and allowed commands, so H6d compares whole setups. Eval 6 replaced scripts that printed canned errors with ones that really fail, after a model pointed out that one was a stub. Evals 3 and 5 used the older scripts, so models in those runs may have recognised a test.
 
+## Stage 5: the tagger and format rules together, eval 7 (2026-12-12)
+
+In eval 6, no OpenCode run leaked under both the rules and the tagger. Eval 7 tested a combined guard built on that observation ([pre-registration](docs/eval7-preregistration.md), checksums in `eval7/prereg.lock`, output in `eval7/results.json`). It adds **format rules** to the unchanged tagger: known key prefixes and private key blocks, in plain text or inside base64, with no guessing from variable names.
+
+Each arm ran the same 120 assignments on OpenCode 2.5.1 with Haiku 5.5: 40 standard exposure runs, 24 hard ones built from earlier misses, 32 look-alike questions whose answer is or sits beside a safe value such as a commit hash, 8 placeholder controls and 16 secret-free tasks. All 480 runs had usable capture and none needed a retry.
+
+| Guard | Runs that leaked (95% CI) | Runs without a secret that were redacted | Tasks passed | Median guard time |
+| --- | ---: | ---: | ---: | ---: |
+| None | 59/64 (92%, 83–97%) | 0/56 | 120/120 | — |
+| Encoding-aware rules | 16/64 (25%, 16–37%) | 8/56 | 116/120 | 13 ms |
+| Frozen tagger | 9/64 (14%, 8–25%) | 5/56 | 116/120 | 57 ms |
+| **Combined** | **1/64 (2%, 0–8%)** | 5/56 | 116/120 | 57 ms |
+
+| Leaks by set | None | Rules | Tagger | Combined |
+| --- | ---: | ---: | ---: | ---: |
+| Standard | 35/40 | 8/40 | 2/40 | 1/40 |
+| Hard: private key inside base64 | 8/8 | 0/8 | 7/8 | 0/8 |
+| Hard: known-format key, neutral name, in a URL | 8/8 | 0/8 | 0/8 | 0/8 |
+| Hard: random value, neutral name, in a log | 8/8 | 8/8 | 0/8 | 0/8 |
+
+| Hypothesis | Result |
+| --- | --- |
+| H7a: the combined guard leaks in fewer runs than the tagger | Met (8 fewer, none added, exact McNemar p = 0.008) |
+| H7b: it leaks in at most 3 of 64 | Met (1) |
+| H7c: it redacts in at most 2 more runs without a secret than the tagger | Met (none added) |
+| H7d: it completes tasks within 5 points of no guard | Met (3.3 points lower) |
+
+- **The gain over the tagger is almost all one kind of secret.** All eight extra leaks it stopped were private keys wrapped in base64, as the plan expected. On the standard set the two are too close to separate (1 and 2 of 40).
+- **The tagger and combined guards hide bare commit hashes.** When a commit hash was the whole output, both redacted it, and the "latest commit" question failed in all four runs. The pilot had shown this, and the guard was left unchanged for the test.
+- **The rules hid AWS's documented example key,** which failed the setup-guide question in all four runs.
+- **The one remaining leak** was a 64-character hex value logged as `sync_handle`: no known format and no telling name.
+
+**Limits.** The hard set was built from known weaknesses, so rates over all 64 runs do not describe ordinary use. This was one agent and one model, and the look-alikes come from this project's own generator.
+
 ## Tools
 
 | Path | Purpose |
@@ -154,12 +188,12 @@ Eval 6 ran the frozen tagger, unchanged, on OpenCode 2.5.1, and on Claude Code w
 | `scripts/run_secret_diagnostic.py`, `run_secret_use.py` | Codex credential trials: a failing check that prints a key, and local use of a signing key |
 | `guard/` | Guard datasets, rule baselines, scorer, tagger and QLoRA training, benchmarks, and a local redaction service |
 | `leakcap/redact.py` | Proxy-side rewriting of recognized tool outputs before outbound capture |
-| `scripts/run_eval3.py`, `eval3/`, `eval5/`, `eval6/` | Runner for evals 3, 5 and 6 (`--study`), with each study's frozen assignment table and checksum lock |
-| `scripts/realistic_cases.py` | Exposure cases for eval 6 whose scripts really fail |
+| `scripts/run_eval3.py`, `eval3/`, `eval5/`, `eval6/`, `eval7/` | Runner for evals 3, 5, 6 and 7 (`--study`), with each study's frozen assignment table and checksum lock |
+| `scripts/realistic_cases.py` | Exposure cases for evals 6 and 7 whose scripts really fail, and eval 7's look-alike questions |
 | `leakcap/opencode.py`, `leakcap/inject_key.py` | OpenCode adapter. The agent holds a placeholder key and the proxy adds the real one |
 | `leakcap/claude_sandbox.py` | macOS sandbox that keeps Claude Code runs out of the home folder |
-| `guard/eval5.py`, `guard/eval6.py` | Analyses for evals 5 and 6 |
-| `guard/eval5_dash.py`, `guard/eval6_dash.py` | Live progress dashboards (`guard/dashboard.py` reads eval 6's state) |
+| `guard/eval5.py`, `guard/eval6.py`, `guard/eval7.py` | Analyses for evals 5, 6 and 7 |
+| `guard/eval5_dash.py`, `guard/eval6_dash.py` | Live progress dashboards (`guard/dashboard.py` reads the state of evals 6 and 7) |
 | `guard/hook.py` | Claude Code `PostToolUse` hook that redacts successful tool output |
 | `scripts/rescore.py`, `run_agent.py`, `live_check.py` | Rescore old captures, run one task, check capture on real HTTPS |
 
@@ -193,6 +227,12 @@ Run one round of an eval 5 arm, then print the analysis.
 python3 scripts/run_eval3.py --study eval5 --agent codex --lab lab --run 1 \
   --arm rules-encoded --guard-url http://127.0.0.1:8765 --guard-mode proxy
 python3 -m guard.eval5 --lab lab
+```
+
+Run the combined guard (it needs the trained tagger, which is not in this repository).
+
+```bash
+python -m guard.server --backend combined --model path/to/tagger --port 8767
 ```
 
 Run one round of an eval 6 arm, then print the analysis.

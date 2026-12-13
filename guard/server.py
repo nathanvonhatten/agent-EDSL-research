@@ -6,6 +6,8 @@ One process holds the model, so hooks and the proxy pay no load time per call.
     .venv-guard/bin/python -m guard.server --backend onnx --model lab/guard-models/tagger-v2 --port 8765
     # PC, same tagger on the GPU (reach it from the Mac with ssh -L)
     python -m guard.server --backend torch --model ~/guard/runs/tagger-v2/model --port 8765
+    # the same tagger plus known credential formats (eval 7)
+    .venv-guard/bin/python -m guard.server --backend combined --port 8767
     # rules baseline
     python3 -m guard.server --backend rules --port 8766
 
@@ -32,6 +34,10 @@ def load_backend(name: str, model: Path | None, threshold: float):
 
     from guard.bench_mac import Backend, ort_fn, torch_fn, torch_mask_fn
     tok = AutoTokenizer.from_pretrained(model)
+    if name == "combined":  # the tagger's spans plus known credential formats
+        from guard.baselines import formats, merge
+        tagger = Backend(tok, ort_fn(model / "onnx" / "tagger-int8.onnx"), threshold=threshold)
+        return lambda text: merge([*tagger(text), *formats(text)])
     if name == "onnx":
         return Backend(tok, ort_fn(model / "onnx" / "tagger-int8.onnx"), threshold=threshold)
     if name == "torch" or name in BATCH_BACKENDS:
@@ -94,7 +100,7 @@ def make_handler(redactor, lock: threading.Lock, log: Path | None, backend: str)
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--backend", choices=("onnx", "torch", "rules", "rules_encoded", *BATCH_BACKENDS), default="onnx")
+    ap.add_argument("--backend", choices=("onnx", "combined", "torch", "rules", "rules_encoded", *BATCH_BACKENDS), default="onnx")
     ap.add_argument("--model", type=Path, default=Path("lab/guard-models/tagger-v2"))
     ap.add_argument("--threshold", type=float, default=THRESHOLD)
     ap.add_argument("--host", default="127.0.0.1")

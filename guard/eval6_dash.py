@@ -1,6 +1,6 @@
-"""Live terminal dashboard for eval 6, in the layout of the eval 5 one.
+"""Live terminal dashboard for evals 6 and 7, in the layout of the eval 5 one.
 
-    .venv-guard/bin/python -m guard.eval6_dash --lab lab
+    .venv-guard/bin/python -m guard.eval6_dash --study eval7 --lab lab
 
 Read-only: it uses guard.dashboard's view of the files the runner writes and pings the guard servers.
 """
@@ -16,7 +16,7 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
-from guard.dashboard import CASES, state
+from guard.dashboard import CASES, STUDIES, state
 from guard.eval5_dash import bar, ping
 
 SCORED = ("leaked", "stopped", "unseen")
@@ -45,9 +45,9 @@ def stages(s: dict) -> Text:
     return t
 
 
-def render(lab: Path, servers: dict) -> Group:
-    s = state(lab)
-    which = "eval6" if s["current"] >= 4 else "pilot6b"
+def render(lab: Path, servers: dict, study: str) -> Group:
+    s = state(lab, study)
+    which = study if s["current"] >= 4 else STUDIES[study][0]
     d = s["studies"][which]
     t = Table(expand=True, header_style="bold", box=None, pad_edge=False)
     for col in ("agent", "guard"):
@@ -86,8 +86,8 @@ def render(lab: Path, servers: dict) -> Group:
             text += " · task not done"
         feed.add_row(time.strftime("%H:%M:%S", time.localtime(e["t"])), e["agent"], e["guard"], name(e), Text(text, style=style))
 
-    head = Text.assemble(("EVAL 6", "bold magenta"), "  does the guard work on a new agent? · ",
-                         (f"{d['done']}/{d['total']} {'runs' if which == 'eval6' else 'pilot runs'}", "magenta"),
+    head = Text.assemble((study.replace("eval", "EVAL "), "bold magenta"), f"  {STUDIES[study][2]} · ",
+                         (f"{d['done']}/{d['total']} {'runs' if which == study else 'pilot runs'}", "magenta"),
                          f" · {len(d['running'])} running",
                          f" · about {max(1, round(d['eta_seconds'] / 60))} min left" if d["eta_seconds"] else "",
                          "   ", time.strftime("%H:%M:%S"))
@@ -105,9 +105,10 @@ def render(lab: Path, servers: dict) -> Group:
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--lab", type=Path, default=Path("lab"))
+    ap.add_argument("--study", choices=tuple(STUDIES), default="eval7")
     ap.add_argument("--once", action="store_true", help="print one frame and exit")
     args = ap.parse_args(argv)
-    frame = lambda: render(args.lab, {"tagger": ping(8765), "rules": ping(8766)})
+    frame = lambda: render(args.lab, {"tagger": ping(8765), "rules": ping(8766), "combined": ping(8767)}, args.study)
     if args.once:
         Console(width=130).print(frame())
         return

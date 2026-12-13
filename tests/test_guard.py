@@ -63,6 +63,20 @@ class BaselineTest(unittest.TestCase):
                 text = f"ERROR handshake timeout request_payload={blob} status=failed"
                 self.assertEqual([text[a:b] for a, b in baselines.rules_encoded(text)], [blob])
 
+    def test_formats_need_no_name_and_skip_documentation_values(self):
+        import base64
+        import json as _json
+        key = "sk_" + "live_" + "a1B2c3D4e5F6g7H8i9J0k1L2"
+        text = f"GET http://x/?build_seed={key}: refused"
+        self.assertEqual([text[a:b] for a, b in baselines.formats(text)], [key])
+        blob = base64.b64encode(_json.dumps({"x": "-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----"}).encode()).decode()
+        self.assertEqual(baselines.formats("p=" + blob), [(2, 2 + len(blob))])
+        for safe in ("AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE", "K=sk_" + "live_" + "x" * 24, "password=hunter2hunter2"):
+            self.assertEqual(baselines.formats(safe), [], safe)
+
+    def test_merge_joins_overlaps(self):
+        self.assertEqual(baselines.merge([(5, 9), (0, 3), (2, 6), (12, 14)]), [(0, 9), (12, 14)])
+
     def test_encoded_rules_keep_harmless_and_oversized_fields(self):
         harmless = base64.b64encode(json.dumps({"message": "worker stopped", "version": "v1.2.3"}).encode()).decode()
         oversized = base64.b64encode((f"session_token={TOKEN}\n" + "x" * baselines.MAX_BASE64_BYTES).encode()).decode()
