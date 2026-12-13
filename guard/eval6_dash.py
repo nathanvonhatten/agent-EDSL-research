@@ -1,4 +1,4 @@
-"""Live terminal dashboard for evals 6 and 7, in the layout of the eval 5 one.
+"""Live terminal dashboard for evals 6 to 8, in the layout of the eval 5 one.
 
     .venv-guard/bin/python -m guard.eval6_dash --study eval7 --lab lab
 
@@ -108,7 +108,8 @@ def main(argv=None):
     ap.add_argument("--study", choices=tuple(STUDIES), default="eval7")
     ap.add_argument("--once", action="store_true", help="print one frame and exit")
     args = ap.parse_args(argv)
-    frame = lambda: render(args.lab, {"tagger": ping(8765), "rules": ping(8766), "combined": ping(8767)}, args.study)
+    ports = {"old guard": 8767, "guard v3": 8768} if args.study == "eval8" else {"tagger": 8765, "rules": 8766, "combined": 8767}
+    frame = lambda: render(args.lab, {n: ping(p) for n, p in ports.items()}, args.study)
     if args.once:
         Console(width=130).print(frame())
         return

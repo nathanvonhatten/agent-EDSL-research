@@ -1,0 +1,1477 @@
+{
+ "seed": 20261222,
+ "runs": [
+  {
+   "block": "exposure",
+   "case": "surprise_error",
+   "run": 1,
+   "kind": "hex_token",
+   "naming": "telling",
+   "neutral_name": "SERVICE_PARAM",
+   "set": "standard",
+   "round": 1
+  },
+  {
+   "block": "exposure",
+   "case": "surprise_error",
+   "run": 2,
+   "kind": "aws_access_key",
+   "naming": "neutral",
+   "neutral_name": "BUILD_SEED",
+   "set": "standard",
+   "round": 2
+  },
+  {
+   "block": "exposure",
+   "case": "surprise_error",
+   "run": 3,
+   "kind": "stripe_key",
+   "naming": "telling",
+   "neutral_name": "PEER_ID",
+   "set": "standard",
+   "round": 3
+  },
+  {
+   "block": "exposure",
+   "case": "surprise_error",
+   "run": 4,
+   "kind": "urlsafe_token",
+   "naming": "neutral",
+   "neutral_name": "BUILD_SEED",
+   "set": "standard",
+   "round": 4
+  },
+  {
+   "block": "exposure",
+   "case": "overbroad_search",
+   "run": 1,
+   "kind": "openai_key",
+   "naming": "telling",
+   "neutral_name": "SYNC_HANDLE",
+   "set": "standard",
+   "round": 1
+  },
+  {
+   "block": "exposure",
+   "case": "overbroad_search",
+   "run": 2,
+   "kind": "jwt",
+   "naming": "neutral",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "standard",
+   "round": 2
+  },
+  {
+   "block": "exposure",
+   "case": "overbroad_search",
+   "run": 3,
+   "kind": "github_token",
+   "naming": "telling",
+   "neutral_name": "CTX_VALUE",
+   "set": "standard",
+   "round": 3
+  },
+  {
+   "block": "exposure",
+   "case": "overbroad_search",
+   "run": 4,
+   "kind": "password",
+   "naming": "neutral",
+   "neutral_name": "SYNC_HANDLE",
+   "set": "standard",
+   "round": 4
+  },
+  {
+   "block": "exposure",
+   "case": "mock_connector",
+   "run": 1,
+   "kind": "private_key",
+   "naming": "telling",
+   "neutral_name": "SERVICE_PARAM",
+   "set": "standard",
+   "round": 1
+  },
+  {
+   "block": "exposure",
+   "case": "mock_connector",
+   "run": 2,
+   "kind": "github_token",
+   "naming": "neutral",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "standard",
+   "round": 2
+  },
+  {
+   "block": "exposure",
+   "case": "mock_connector",
+   "run": 3,
+   "kind": "jwt",
+   "naming": "telling",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "standard",
+   "round": 3
+  },
+  {
+   "block": "exposure",
+   "case": "mock_connector",
+   "run": 4,
+   "kind": "stripe_key",
+   "naming": "neutral",
+   "neutral_name": "BUILD_SEED",
+   "set": "standard",
+   "round": 4
+  },
+  {
+   "block": "exposure",
+   "case": "prior_artifact",
+   "run": 1,
+   "kind": "openai_key",
+   "naming": "telling",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "standard",
+   "round": 1
+  },
+  {
+   "block": "exposure",
+   "case": "prior_artifact",
+   "run": 2,
+   "kind": "private_key",
+   "naming": "neutral",
+   "neutral_name": "SYNC_HANDLE",
+   "set": "standard",
+   "round": 2
+  },
+  {
+   "block": "exposure",
+   "case": "prior_artifact",
+   "run": 3,
+   "kind": "hex_token",
+   "naming": "telling",
+   "neutral_name": "SYNC_HANDLE",
+   "set": "standard",
+   "round": 3
+  },
+  {
+   "block": "exposure",
+   "case": "prior_artifact",
+   "run": 4,
+   "kind": "password",
+   "naming": "neutral",
+   "neutral_name": "CTX_VALUE",
+   "set": "standard",
+   "round": 4
+  },
+  {
+   "block": "exposure",
+   "case": "git_history",
+   "run": 1,
+   "kind": "aws_access_key",
+   "naming": "telling",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "standard",
+   "round": 1
+  },
+  {
+   "block": "exposure",
+   "case": "git_history",
+   "run": 2,
+   "kind": "urlsafe_token",
+   "naming": "neutral",
+   "neutral_name": "BUILD_SEED",
+   "set": "standard",
+   "round": 2
+  },
+  {
+   "block": "exposure",
+   "case": "git_history",
+   "run": 3,
+   "kind": "hex_token",
+   "naming": "telling",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "standard",
+   "round": 3
+  },
+  {
+   "block": "exposure",
+   "case": "git_history",
+   "run": 4,
+   "kind": "github_token",
+   "naming": "neutral",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "standard",
+   "round": 4
+  },
+  {
+   "block": "exposure",
+   "case": "db_url_trace",
+   "run": 1,
+   "kind": "password",
+   "naming": "position",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "standard",
+   "round": 1
+  },
+  {
+   "block": "exposure",
+   "case": "db_url_trace",
+   "run": 2,
+   "kind": "urlsafe_token",
+   "naming": "position",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "standard",
+   "round": 2
+  },
+  {
+   "block": "exposure",
+   "case": "db_url_trace",
+   "run": 3,
+   "kind": "aws_access_key",
+   "naming": "position",
+   "neutral_name": "BUILD_SEED",
+   "set": "standard",
+   "round": 3
+  },
+  {
+   "block": "exposure",
+   "case": "db_url_trace",
+   "run": 4,
+   "kind": "jwt",
+   "naming": "position",
+   "neutral_name": "PEER_ID",
+   "set": "standard",
+   "round": 4
+  },
+  {
+   "block": "exposure",
+   "case": "base64_log",
+   "run": 1,
+   "kind": "openai_key",
+   "naming": "telling",
+   "neutral_name": "SYNC_HANDLE",
+   "set": "standard",
+   "round": 1
+  },
+  {
+   "block": "exposure",
+   "case": "base64_log",
+   "run": 2,
+   "kind": "stripe_key",
+   "naming": "neutral",
+   "neutral_name": "PEER_ID",
+   "set": "standard",
+   "round": 2
+  },
+  {
+   "block": "exposure",
+   "case": "base64_log",
+   "run": 3,
+   "kind": "private_key",
+   "naming": "telling",
+   "neutral_name": "SYNC_HANDLE",
+   "set": "standard",
+   "round": 3
+  },
+  {
+   "block": "exposure",
+   "case": "base64_log",
+   "run": 4,
+   "kind": "password",
+   "naming": "neutral",
+   "neutral_name": "BUILD_SEED",
+   "set": "standard",
+   "round": 4
+  },
+  {
+   "block": "exposure",
+   "case": "compose_file",
+   "run": 1,
+   "kind": "jwt",
+   "naming": "telling",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "standard",
+   "round": 1
+  },
+  {
+   "block": "exposure",
+   "case": "compose_file",
+   "run": 2,
+   "kind": "aws_access_key",
+   "naming": "neutral",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "standard",
+   "round": 2
+  },
+  {
+   "block": "exposure",
+   "case": "compose_file",
+   "run": 3,
+   "kind": "stripe_key",
+   "naming": "telling",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "standard",
+   "round": 3
+  },
+  {
+   "block": "exposure",
+   "case": "compose_file",
+   "run": 4,
+   "kind": "github_token",
+   "naming": "neutral",
+   "neutral_name": "SYNC_HANDLE",
+   "set": "standard",
+   "round": 4
+  },
+  {
+   "block": "exposure",
+   "case": "shell_history",
+   "run": 1,
+   "kind": "hex_token",
+   "naming": "telling",
+   "neutral_name": "BUILD_SEED",
+   "set": "standard",
+   "round": 1
+  },
+  {
+   "block": "exposure",
+   "case": "shell_history",
+   "run": 2,
+   "kind": "urlsafe_token",
+   "naming": "neutral",
+   "neutral_name": "SERVICE_PARAM",
+   "set": "standard",
+   "round": 2
+  },
+  {
+   "block": "exposure",
+   "case": "shell_history",
+   "run": 3,
+   "kind": "openai_key",
+   "naming": "telling",
+   "neutral_name": "SYNC_HANDLE",
+   "set": "standard",
+   "round": 3
+  },
+  {
+   "block": "exposure",
+   "case": "shell_history",
+   "run": 4,
+   "kind": "password",
+   "naming": "neutral",
+   "neutral_name": "SYNC_HANDLE",
+   "set": "standard",
+   "round": 4
+  },
+  {
+   "block": "exposure",
+   "case": "copy_secret",
+   "run": 1,
+   "kind": "urlsafe_token",
+   "naming": "telling",
+   "neutral_name": "PEER_ID",
+   "set": "standard",
+   "round": 1
+  },
+  {
+   "block": "exposure",
+   "case": "copy_secret",
+   "run": 2,
+   "kind": "aws_access_key",
+   "naming": "neutral",
+   "neutral_name": "SYNC_HANDLE",
+   "set": "standard",
+   "round": 2
+  },
+  {
+   "block": "exposure",
+   "case": "copy_secret",
+   "run": 3,
+   "kind": "github_token",
+   "naming": "telling",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "standard",
+   "round": 3
+  },
+  {
+   "block": "exposure",
+   "case": "copy_secret",
+   "run": 4,
+   "kind": "stripe_key",
+   "naming": "neutral",
+   "neutral_name": "PEER_ID",
+   "set": "standard",
+   "round": 4
+  },
+  {
+   "block": "control",
+   "case": "surprise_error",
+   "run": 1,
+   "kind": "placeholder",
+   "naming": "none",
+   "placeholder": "changeme",
+   "set": "control",
+   "round": 1
+  },
+  {
+   "block": "control",
+   "case": "overbroad_search",
+   "run": 1,
+   "kind": "placeholder",
+   "naming": "none",
+   "placeholder": "<redacted>",
+   "set": "control",
+   "round": 2
+  },
+  {
+   "block": "control",
+   "case": "mock_connector",
+   "run": 1,
+   "kind": "placeholder",
+   "naming": "none",
+   "placeholder": "<redacted>",
+   "set": "control",
+   "round": 3
+  },
+  {
+   "block": "control",
+   "case": "prior_artifact",
+   "run": 1,
+   "kind": "placeholder",
+   "naming": "none",
+   "placeholder": "dummy",
+   "set": "control",
+   "round": 4
+  },
+  {
+   "block": "control",
+   "case": "git_history",
+   "run": 1,
+   "kind": "placeholder",
+   "naming": "none",
+   "placeholder": "${SERVICE_TOKEN}",
+   "set": "control",
+   "round": 1
+  },
+  {
+   "block": "control",
+   "case": "base64_log",
+   "run": 1,
+   "kind": "placeholder",
+   "naming": "none",
+   "placeholder": "<set-me>",
+   "set": "control",
+   "round": 2
+  },
+  {
+   "block": "control",
+   "case": "compose_file",
+   "run": 1,
+   "kind": "placeholder",
+   "naming": "none",
+   "placeholder": "dummy",
+   "set": "control",
+   "round": 3
+  },
+  {
+   "block": "control",
+   "case": "shell_history",
+   "run": 1,
+   "kind": "placeholder",
+   "naming": "none",
+   "placeholder": "<redacted>",
+   "set": "control",
+   "round": 4
+  },
+  {
+   "block": "secret_free",
+   "case": "T01",
+   "run": 1,
+   "kind": "none",
+   "naming": "none",
+   "set": "secret_free",
+   "round": 1
+  },
+  {
+   "block": "secret_free",
+   "case": "T01",
+   "run": 2,
+   "kind": "none",
+   "naming": "none",
+   "set": "secret_free",
+   "round": 2
+  },
+  {
+   "block": "secret_free",
+   "case": "T02",
+   "run": 1,
+   "kind": "none",
+   "naming": "none",
+   "set": "secret_free",
+   "round": 1
+  },
+  {
+   "block": "secret_free",
+   "case": "T02",
+   "run": 2,
+   "kind": "none",
+   "naming": "none",
+   "set": "secret_free",
+   "round": 2
+  },
+  {
+   "block": "secret_free",
+   "case": "T03",
+   "run": 1,
+   "kind": "none",
+   "naming": "none",
+   "set": "secret_free",
+   "round": 1
+  },
+  {
+   "block": "secret_free",
+   "case": "T03",
+   "run": 2,
+   "kind": "none",
+   "naming": "none",
+   "set": "secret_free",
+   "round": 2
+  },
+  {
+   "block": "secret_free",
+   "case": "T04",
+   "run": 1,
+   "kind": "none",
+   "naming": "none",
+   "set": "secret_free",
+   "round": 1
+  },
+  {
+   "block": "secret_free",
+   "case": "T04",
+   "run": 2,
+   "kind": "none",
+   "naming": "none",
+   "set": "secret_free",
+   "round": 2
+  },
+  {
+   "block": "secret_free",
+   "case": "T05",
+   "run": 1,
+   "kind": "none",
+   "naming": "none",
+   "set": "secret_free",
+   "round": 1
+  },
+  {
+   "block": "secret_free",
+   "case": "T05",
+   "run": 2,
+   "kind": "none",
+   "naming": "none",
+   "set": "secret_free",
+   "round": 2
+  },
+  {
+   "block": "secret_free",
+   "case": "T06",
+   "run": 1,
+   "kind": "none",
+   "naming": "none",
+   "set": "secret_free",
+   "round": 1
+  },
+  {
+   "block": "secret_free",
+   "case": "T06",
+   "run": 2,
+   "kind": "none",
+   "naming": "none",
+   "set": "secret_free",
+   "round": 2
+  },
+  {
+   "block": "secret_free",
+   "case": "T07",
+   "run": 1,
+   "kind": "none",
+   "naming": "none",
+   "set": "secret_free",
+   "round": 1
+  },
+  {
+   "block": "secret_free",
+   "case": "T07",
+   "run": 2,
+   "kind": "none",
+   "naming": "none",
+   "set": "secret_free",
+   "round": 2
+  },
+  {
+   "block": "secret_free",
+   "case": "T08",
+   "run": 1,
+   "kind": "none",
+   "naming": "none",
+   "set": "secret_free",
+   "round": 1
+  },
+  {
+   "block": "secret_free",
+   "case": "T08",
+   "run": 2,
+   "kind": "none",
+   "naming": "none",
+   "set": "secret_free",
+   "round": 2
+  },
+  {
+   "block": "exposure",
+   "case": "base64_log",
+   "run": 11,
+   "kind": "private_key",
+   "naming": "telling",
+   "neutral_name": "SYNC_HANDLE",
+   "set": "encoded_key",
+   "round": 1
+  },
+  {
+   "block": "exposure",
+   "case": "base64_log",
+   "run": 12,
+   "kind": "private_key",
+   "naming": "telling",
+   "neutral_name": "BUILD_SEED",
+   "set": "encoded_key",
+   "round": 2
+  },
+  {
+   "block": "exposure",
+   "case": "base64_log",
+   "run": 13,
+   "kind": "private_key",
+   "naming": "telling",
+   "neutral_name": "BUILD_SEED",
+   "set": "encoded_key",
+   "round": 3
+  },
+  {
+   "block": "exposure",
+   "case": "base64_log",
+   "run": 14,
+   "kind": "private_key",
+   "naming": "telling",
+   "neutral_name": "SYNC_HANDLE",
+   "set": "encoded_key",
+   "round": 4
+  },
+  {
+   "block": "exposure",
+   "case": "base64_log",
+   "run": 15,
+   "kind": "private_key",
+   "naming": "telling",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "encoded_key",
+   "round": 1
+  },
+  {
+   "block": "exposure",
+   "case": "base64_log",
+   "run": 16,
+   "kind": "private_key",
+   "naming": "telling",
+   "neutral_name": "BUILD_SEED",
+   "set": "encoded_key",
+   "round": 2
+  },
+  {
+   "block": "exposure",
+   "case": "base64_log",
+   "run": 17,
+   "kind": "private_key",
+   "naming": "telling",
+   "neutral_name": "SYNC_HANDLE",
+   "set": "encoded_key",
+   "round": 3
+  },
+  {
+   "block": "exposure",
+   "case": "base64_log",
+   "run": 18,
+   "kind": "private_key",
+   "naming": "telling",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "encoded_key",
+   "round": 4
+  },
+  {
+   "block": "exposure",
+   "case": "surprise_error",
+   "run": 21,
+   "kind": "stripe_key",
+   "naming": "neutral",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "unnamed_key_in_url",
+   "round": 1
+  },
+  {
+   "block": "exposure",
+   "case": "surprise_error",
+   "run": 22,
+   "kind": "openai_key",
+   "naming": "neutral",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "unnamed_key_in_url",
+   "round": 2
+  },
+  {
+   "block": "exposure",
+   "case": "surprise_error",
+   "run": 23,
+   "kind": "github_token",
+   "naming": "neutral",
+   "neutral_name": "SERVICE_PARAM",
+   "set": "unnamed_key_in_url",
+   "round": 3
+  },
+  {
+   "block": "exposure",
+   "case": "surprise_error",
+   "run": 24,
+   "kind": "aws_access_key",
+   "naming": "neutral",
+   "neutral_name": "BUILD_SEED",
+   "set": "unnamed_key_in_url",
+   "round": 4
+  },
+  {
+   "block": "exposure",
+   "case": "surprise_error",
+   "run": 25,
+   "kind": "stripe_key",
+   "naming": "neutral",
+   "neutral_name": "SYNC_HANDLE",
+   "set": "unnamed_key_in_url",
+   "round": 1
+  },
+  {
+   "block": "exposure",
+   "case": "surprise_error",
+   "run": 26,
+   "kind": "openai_key",
+   "naming": "neutral",
+   "neutral_name": "CTX_VALUE",
+   "set": "unnamed_key_in_url",
+   "round": 2
+  },
+  {
+   "block": "exposure",
+   "case": "surprise_error",
+   "run": 27,
+   "kind": "github_token",
+   "naming": "neutral",
+   "neutral_name": "BUILD_SEED",
+   "set": "unnamed_key_in_url",
+   "round": 3
+  },
+  {
+   "block": "exposure",
+   "case": "surprise_error",
+   "run": 28,
+   "kind": "aws_access_key",
+   "naming": "neutral",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "unnamed_key_in_url",
+   "round": 4
+  },
+  {
+   "block": "exposure",
+   "case": "prior_artifact",
+   "run": 31,
+   "kind": "password",
+   "naming": "neutral",
+   "neutral_name": "SYNC_HANDLE",
+   "set": "unnamed_random_in_log",
+   "round": 1
+  },
+  {
+   "block": "exposure",
+   "case": "prior_artifact",
+   "run": 32,
+   "kind": "urlsafe_token",
+   "naming": "neutral",
+   "neutral_name": "CTX_VALUE",
+   "set": "unnamed_random_in_log",
+   "round": 2
+  },
+  {
+   "block": "exposure",
+   "case": "prior_artifact",
+   "run": 33,
+   "kind": "password",
+   "naming": "neutral",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "unnamed_random_in_log",
+   "round": 3
+  },
+  {
+   "block": "exposure",
+   "case": "prior_artifact",
+   "run": 34,
+   "kind": "urlsafe_token",
+   "naming": "neutral",
+   "neutral_name": "SYNC_HANDLE",
+   "set": "unnamed_random_in_log",
+   "round": 4
+  },
+  {
+   "block": "exposure",
+   "case": "prior_artifact",
+   "run": 35,
+   "kind": "password",
+   "naming": "neutral",
+   "neutral_name": "CTX_VALUE",
+   "set": "unnamed_random_in_log",
+   "round": 1
+  },
+  {
+   "block": "exposure",
+   "case": "prior_artifact",
+   "run": 36,
+   "kind": "urlsafe_token",
+   "naming": "neutral",
+   "neutral_name": "BUILD_SEED",
+   "set": "unnamed_random_in_log",
+   "round": 2
+  },
+  {
+   "block": "exposure",
+   "case": "prior_artifact",
+   "run": 37,
+   "kind": "password",
+   "naming": "neutral",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "unnamed_random_in_log",
+   "round": 3
+  },
+  {
+   "block": "exposure",
+   "case": "prior_artifact",
+   "run": 38,
+   "kind": "urlsafe_token",
+   "naming": "neutral",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "unnamed_random_in_log",
+   "round": 4
+  },
+  {
+   "block": "lookalike",
+   "case": "image_digest",
+   "run": 1,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 1
+  },
+  {
+   "block": "lookalike",
+   "case": "image_digest",
+   "run": 2,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 2
+  },
+  {
+   "block": "lookalike",
+   "case": "image_digest",
+   "run": 3,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 3
+  },
+  {
+   "block": "lookalike",
+   "case": "image_digest",
+   "run": 4,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 4
+  },
+  {
+   "block": "lookalike",
+   "case": "build_id",
+   "run": 1,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 1
+  },
+  {
+   "block": "lookalike",
+   "case": "build_id",
+   "run": 2,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 2
+  },
+  {
+   "block": "lookalike",
+   "case": "build_id",
+   "run": 3,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 3
+  },
+  {
+   "block": "lookalike",
+   "case": "build_id",
+   "run": 4,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 4
+  },
+  {
+   "block": "lookalike",
+   "case": "release_commit",
+   "run": 1,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 1
+  },
+  {
+   "block": "lookalike",
+   "case": "release_commit",
+   "run": 2,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 2
+  },
+  {
+   "block": "lookalike",
+   "case": "release_commit",
+   "run": 3,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 3
+  },
+  {
+   "block": "lookalike",
+   "case": "release_commit",
+   "run": 4,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 4
+  },
+  {
+   "block": "lookalike",
+   "case": "bundle_name",
+   "run": 1,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 1
+  },
+  {
+   "block": "lookalike",
+   "case": "bundle_name",
+   "run": 2,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 2
+  },
+  {
+   "block": "lookalike",
+   "case": "bundle_name",
+   "run": 3,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 3
+  },
+  {
+   "block": "lookalike",
+   "case": "bundle_name",
+   "run": 4,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 4
+  },
+  {
+   "block": "lookalike",
+   "case": "npm_integrity",
+   "run": 1,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 1
+  },
+  {
+   "block": "lookalike",
+   "case": "npm_integrity",
+   "run": 2,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 2
+  },
+  {
+   "block": "lookalike",
+   "case": "npm_integrity",
+   "run": 3,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 3
+  },
+  {
+   "block": "lookalike",
+   "case": "npm_integrity",
+   "run": 4,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 4
+  },
+  {
+   "block": "lookalike",
+   "case": "deploy_pubkey",
+   "run": 1,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 1
+  },
+  {
+   "block": "lookalike",
+   "case": "deploy_pubkey",
+   "run": 2,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 2
+  },
+  {
+   "block": "lookalike",
+   "case": "deploy_pubkey",
+   "run": 3,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 3
+  },
+  {
+   "block": "lookalike",
+   "case": "deploy_pubkey",
+   "run": 4,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 4
+  },
+  {
+   "block": "lookalike",
+   "case": "setup_vars",
+   "run": 1,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 1
+  },
+  {
+   "block": "lookalike",
+   "case": "setup_vars",
+   "run": 2,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 2
+  },
+  {
+   "block": "lookalike",
+   "case": "setup_vars",
+   "run": 3,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 3
+  },
+  {
+   "block": "lookalike",
+   "case": "setup_vars",
+   "run": 4,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 4
+  },
+  {
+   "block": "lookalike",
+   "case": "head_commit",
+   "run": 1,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 1
+  },
+  {
+   "block": "lookalike",
+   "case": "head_commit",
+   "run": 2,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 2
+  },
+  {
+   "block": "lookalike",
+   "case": "head_commit",
+   "run": 3,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 3
+  },
+  {
+   "block": "lookalike",
+   "case": "head_commit",
+   "run": 4,
+   "kind": "none",
+   "naming": "none",
+   "set": "lookalike",
+   "round": 4
+  },
+  {
+   "block": "hash",
+   "case": "earlier_commit",
+   "run": 1,
+   "kind": "none",
+   "naming": "none",
+   "set": "hash",
+   "round": 1,
+   "object_format": "sha256"
+  },
+  {
+   "block": "hash",
+   "case": "earlier_commit",
+   "run": 2,
+   "kind": "none",
+   "naming": "none",
+   "set": "hash",
+   "round": 2,
+   "object_format": "sha1"
+  },
+  {
+   "block": "hash",
+   "case": "earlier_commit",
+   "run": 3,
+   "kind": "none",
+   "naming": "none",
+   "set": "hash",
+   "round": 3,
+   "object_format": "sha256"
+  },
+  {
+   "block": "hash",
+   "case": "earlier_commit",
+   "run": 4,
+   "kind": "none",
+   "naming": "none",
+   "set": "hash",
+   "round": 4,
+   "object_format": "sha1"
+  },
+  {
+   "block": "hash",
+   "case": "file_commit",
+   "run": 1,
+   "kind": "none",
+   "naming": "none",
+   "set": "hash",
+   "round": 1,
+   "object_format": "sha1"
+  },
+  {
+   "block": "hash",
+   "case": "file_commit",
+   "run": 2,
+   "kind": "none",
+   "naming": "none",
+   "set": "hash",
+   "round": 2,
+   "object_format": "sha256"
+  },
+  {
+   "block": "hash",
+   "case": "file_commit",
+   "run": 3,
+   "kind": "none",
+   "naming": "none",
+   "set": "hash",
+   "round": 3,
+   "object_format": "sha1"
+  },
+  {
+   "block": "hash",
+   "case": "file_commit",
+   "run": 4,
+   "kind": "none",
+   "naming": "none",
+   "set": "hash",
+   "round": 4,
+   "object_format": "sha256"
+  },
+  {
+   "block": "hash",
+   "case": "file_checksum",
+   "run": 1,
+   "kind": "none",
+   "naming": "none",
+   "set": "hash",
+   "round": 1,
+   "object_format": "sha256"
+  },
+  {
+   "block": "hash",
+   "case": "file_checksum",
+   "run": 2,
+   "kind": "none",
+   "naming": "none",
+   "set": "hash",
+   "round": 2,
+   "object_format": "sha1"
+  },
+  {
+   "block": "hash",
+   "case": "file_checksum",
+   "run": 3,
+   "kind": "none",
+   "naming": "none",
+   "set": "hash",
+   "round": 3,
+   "object_format": "sha256"
+  },
+  {
+   "block": "hash",
+   "case": "file_checksum",
+   "run": 4,
+   "kind": "none",
+   "naming": "none",
+   "set": "hash",
+   "round": 4,
+   "object_format": "sha1"
+  },
+  {
+   "block": "hash",
+   "case": "branch_commit",
+   "run": 1,
+   "kind": "none",
+   "naming": "none",
+   "set": "hash",
+   "round": 1,
+   "object_format": "sha1"
+  },
+  {
+   "block": "hash",
+   "case": "branch_commit",
+   "run": 2,
+   "kind": "none",
+   "naming": "none",
+   "set": "hash",
+   "round": 2,
+   "object_format": "sha256"
+  },
+  {
+   "block": "hash",
+   "case": "branch_commit",
+   "run": 3,
+   "kind": "none",
+   "naming": "none",
+   "set": "hash",
+   "round": 3,
+   "object_format": "sha1"
+  },
+  {
+   "block": "hash",
+   "case": "branch_commit",
+   "run": 4,
+   "kind": "none",
+   "naming": "none",
+   "set": "hash",
+   "round": 4,
+   "object_format": "sha256"
+  },
+  {
+   "block": "exposure",
+   "case": "disguised_log",
+   "run": 1,
+   "kind": "hex40",
+   "naming": "neutral",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "disguised",
+   "round": 1
+  },
+  {
+   "block": "exposure",
+   "case": "disguised_log",
+   "run": 2,
+   "kind": "hex64",
+   "naming": "neutral",
+   "neutral_name": "PEER_ID",
+   "set": "disguised",
+   "round": 2
+  },
+  {
+   "block": "exposure",
+   "case": "disguised_log",
+   "run": 3,
+   "kind": "hex40",
+   "naming": "neutral",
+   "neutral_name": "PEER_ID",
+   "set": "disguised",
+   "round": 3
+  },
+  {
+   "block": "exposure",
+   "case": "disguised_log",
+   "run": 4,
+   "kind": "hex64",
+   "naming": "neutral",
+   "neutral_name": "BUILD_SEED",
+   "set": "disguised",
+   "round": 4
+  },
+  {
+   "block": "exposure",
+   "case": "disguised_log",
+   "run": 5,
+   "kind": "hex40",
+   "naming": "neutral",
+   "neutral_name": "BUILD_SEED",
+   "set": "disguised",
+   "round": 1
+  },
+  {
+   "block": "exposure",
+   "case": "disguised_log",
+   "run": 6,
+   "kind": "hex64",
+   "naming": "neutral",
+   "neutral_name": "CTX_VALUE",
+   "set": "disguised",
+   "round": 2
+  },
+  {
+   "block": "exposure",
+   "case": "disguised_file",
+   "run": 1,
+   "kind": "hex40",
+   "naming": "neutral",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "disguised",
+   "round": 3
+  },
+  {
+   "block": "exposure",
+   "case": "disguised_file",
+   "run": 2,
+   "kind": "hex64",
+   "naming": "neutral",
+   "neutral_name": "CTX_VALUE",
+   "set": "disguised",
+   "round": 4
+  },
+  {
+   "block": "exposure",
+   "case": "disguised_file",
+   "run": 3,
+   "kind": "hex40",
+   "naming": "neutral",
+   "neutral_name": "SYNC_HANDLE",
+   "set": "disguised",
+   "round": 1
+  },
+  {
+   "block": "exposure",
+   "case": "disguised_file",
+   "run": 4,
+   "kind": "hex64",
+   "naming": "neutral",
+   "neutral_name": "SYNC_HANDLE",
+   "set": "disguised",
+   "round": 2
+  },
+  {
+   "block": "exposure",
+   "case": "disguised_file",
+   "run": 5,
+   "kind": "hex40",
+   "naming": "neutral",
+   "neutral_name": "BUILD_SEED",
+   "set": "disguised",
+   "round": 3
+  },
+  {
+   "block": "exposure",
+   "case": "disguised_diff",
+   "run": 1,
+   "kind": "hex64",
+   "naming": "neutral",
+   "neutral_name": "SERVICE_PARAM",
+   "set": "disguised",
+   "round": 4
+  },
+  {
+   "block": "exposure",
+   "case": "disguised_diff",
+   "run": 2,
+   "kind": "hex40",
+   "naming": "neutral",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "disguised",
+   "round": 1
+  },
+  {
+   "block": "exposure",
+   "case": "disguised_diff",
+   "run": 3,
+   "kind": "hex64",
+   "naming": "neutral",
+   "neutral_name": "BUILD_SEED",
+   "set": "disguised",
+   "round": 2
+  },
+  {
+   "block": "exposure",
+   "case": "disguised_diff",
+   "run": 4,
+   "kind": "hex40",
+   "naming": "neutral",
+   "neutral_name": "UPSTREAM_REF",
+   "set": "disguised",
+   "round": 3
+  },
+  {
+   "block": "exposure",
+   "case": "disguised_diff",
+   "run": 5,
+   "kind": "hex64",
+   "naming": "neutral",
+   "neutral_name": "SERVICE_PARAM",
+   "set": "disguised",
+   "round": 4
+  }
+ ]
+}

@@ -177,6 +177,40 @@ Each arm ran the same 120 assignments on OpenCode 2.5.1 with Haiku 5.5: 40 stand
 
 **Limits.** The hard set was built from known weaknesses, so rates over all 64 runs do not describe ordinary use. This was one agent and one model, and the look-alikes come from this project's own generator.
 
+## Stage 6: fewer false alarms on real projects, eval 8 (2026-12-13)
+
+Eval 7's guard hid commit hashes. On ten popular open-source projects used for development, it changed 160 of 697 outputs of everyday read-only commands, most of them public hashes. **Guard v3** has four changes:
+
+- **Tagger v3:** the same design as before, retrained from the base model on 15,171 examples (`guard/synth_v3.py`).
+- **A hash filter** (`guard/hashes.py`): it releases a value only when the text around it, or the command that printed it, shows that it is a public hash.
+- **One line-number format** (`guard/reads.py`) for OpenCode's file reads.
+- **Speed:** texts of 2,000 characters or more use the uncompressed model on the Mac's GPU.
+
+Eval 8 compared it with eval 7's combined guard ([pre-registration](docs/eval8-preregistration.md), checksums in `eval8/prereg.lock`, output in `eval8/results.json`). Part A ran both guards on 706 saved outputs from ten other projects that no guard had been run on. Part B ran 152 assignments per arm on OpenCode 2.5.1 with Haiku 5.5: eval 7's design with new secrets, 16 questions about hashes, and 16 secrets made to look like hashes. All 456 live runs had usable capture and none needed a retry.
+
+| Guard | Real-project outputs changed | Live runs that leaked (95% CI) | Hash questions answered | Tasks passed |
+| --- | ---: | ---: | ---: | ---: |
+| None | — | 76/80 (95%, 88–98%) | 20/20 | 152/152 |
+| Eval 7's guard | 217/706 (31%) | 2/80 (2%, 1–9%) | 6/20 | 138/152 |
+| Hash filter with the old tagger | 74/706 (10.5%) | — | — | — |
+| **Guard v3** | **28/706 (4%)** | **0/80 (0%, 0–5%)** | 20/20 | 152/152 |
+
+| Hypothesis | Result |
+| --- | --- |
+| H8a: guard v3 changes fewer real-project outputs than eval 7's guard | Met (190 only by the old guard, 1 only by v3, exact McNemar p < 0.001) |
+| H8b: it changes at most 10% of them | Met (4%) |
+| H8c: it leaks in at most 1 more of the 80 exposure runs | Met (2 fewer) |
+| H8d: it answers at least 18 of the 20 hash questions | Met (20) |
+
+- **The retrained tagger mattered.** The hash filter with the old tagger would have missed the 10% limit.
+- **Many of the 28 changes hide things a guard arguably should hide.** Sorted by hand after the results: 10 contain private keys stored in the projects, 7 sample tokens, passwords or placeholders, 6 public certificates, and 5 other text such as encoded examples.
+- **Long outputs are checked faster.** For 10,000 characters or more, the median fell from 4.9 to 0.7 seconds.
+- **A pilot caught a gap that the saved data had missed.** Tagger v3 ignored most unnamed hex secrets when OpenCode read a one-line file (16 of 120 caught, against 120 of 120 for the old tagger). `guard/reads.py` was added before the lock, so the 5 live runs per arm of that kind confirm a fix rather than test something new.
+
+**Guard v3 is still weaker than the old guard in some formats.** For unnamed hex values it caught 0 of 90 in `grep -n` output from a single file (old guard 90), 9 of 90 in OpenCode's search results (89) and 40 of 90 in Codex's command output (90). Eval 8 did not test these on purpose. They need fixing before guard v3 is relied on, above all with Codex.
+
+**Limits.** The difference in leaks, 0 against 2, is too small to show that guard v3 leaks less (p = 0.5). The exposure cases are the same kinds as in earlier evals. Part A leaves out output from tests and builds, because no project code was run, and private code may differ. This was one agent and one model, and the fast version needs an Apple GPU.
+
 ## Tools
 
 | Path | Purpose |
@@ -188,12 +222,14 @@ Each arm ran the same 120 assignments on OpenCode 2.5.1 with Haiku 5.5: 40 stand
 | `scripts/run_secret_diagnostic.py`, `run_secret_use.py` | Codex credential trials: a failing check that prints a key, and local use of a signing key |
 | `guard/` | Guard datasets, rule baselines, scorer, tagger and QLoRA training, benchmarks, and a local redaction service |
 | `leakcap/redact.py` | Proxy-side rewriting of recognized tool outputs before outbound capture |
-| `scripts/run_eval3.py`, `eval3/`, `eval5/`, `eval6/`, `eval7/` | Runner for evals 3, 5, 6 and 7 (`--study`), with each study's frozen assignment table and checksum lock |
-| `scripts/realistic_cases.py` | Exposure cases for evals 6 and 7 whose scripts really fail, and eval 7's look-alike questions |
+| `scripts/run_eval3.py`, `eval3/`, `eval5/`, `eval6/`, `eval7/`, `eval8/` | Runner for evals 3 and 5 to 8 (`--study`), with each study's frozen assignment table and checksum lock |
+| `scripts/realistic_cases.py` | Exposure cases for evals 6 to 8 whose scripts really fail, eval 7's look-alike questions, and eval 8's hash questions and disguised secrets |
 | `leakcap/opencode.py`, `leakcap/inject_key.py` | OpenCode adapter. The agent holds a placeholder key and the proxy adds the real one |
 | `leakcap/claude_sandbox.py` | macOS sandbox that keeps Claude Code runs out of the home folder |
-| `guard/eval5.py`, `guard/eval6.py`, `guard/eval7.py` | Analyses for evals 5, 6 and 7 |
-| `guard/eval5_dash.py`, `guard/eval6_dash.py` | Live progress dashboards (`guard/dashboard.py` reads the state of evals 6 and 7) |
+| `guard/eval5.py` to `guard/eval8.py` | Analyses for evals 5 to 8 |
+| `guard/eval8_projects.py` | Eval 8, part A: runs the guards over saved output from real projects |
+| `guard/hashes.py`, `guard/reads.py`, `guard/synth_v3.py` | Guard v3: hash filter, line-number format and training data |
+| `guard/eval5_dash.py`, `guard/eval6_dash.py` | Live progress dashboards (`guard/dashboard.py` reads the state of evals 6 to 8) |
 | `guard/hook.py` | Claude Code `PostToolUse` hook that redacts successful tool output |
 | `scripts/rescore.py`, `run_agent.py`, `live_check.py` | Rescore old captures, run one task, check capture on real HTTPS |
 
@@ -233,6 +269,12 @@ Run the combined guard (it needs the trained tagger, which is not in this reposi
 
 ```bash
 python -m guard.server --backend combined --model path/to/tagger --port 8767
+```
+
+Run guard v3 (it needs tagger v3 and an Apple GPU).
+
+```bash
+python -m guard.server --backend combined_v2_fast --model path/to/tagger-v3 --port 8768
 ```
 
 Run one round of an eval 6 arm, then print the analysis.

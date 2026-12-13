@@ -30,12 +30,14 @@ def token_labels(offsets, spans):
 
 
 class Rows(torch.utils.data.Dataset):
-    def __init__(self, rows, tok, max_len):
+    def __init__(self, rows, tok, max_len, stride=None):
+        """With stride, long texts give overlapping windows, as at inference. Without it they are cut at max_len (v1, v2)."""
         self.items = []
         for r in rows:
-            enc = tok(r["text"], truncation=True, max_length=max_len, return_offsets_mapping=True)
-            self.items.append({"input_ids": enc["input_ids"], "attention_mask": enc["attention_mask"],
-                               "labels": token_labels(enc["offset_mapping"], r["spans"])})
+            enc = tok([r["text"]], truncation=True, max_length=max_len, return_offsets_mapping=True,
+                      **({"stride": stride, "return_overflowing_tokens": True} if stride else {}))
+            for ids, mask, offsets in zip(enc["input_ids"], enc["attention_mask"], enc["offset_mapping"]):
+                self.items.append({"input_ids": ids, "attention_mask": mask, "labels": token_labels(offsets, r["spans"])})
 
     def __len__(self):
         return len(self.items)
@@ -105,6 +107,7 @@ def main(argv=None):
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--lr", type=float, default=5e-5)
     ap.add_argument("--max-len", type=int, default=512)
+    ap.add_argument("--stride", type=int, help="train on every window of long texts, overlapping by this many tokens (v3)")
     ap.add_argument("--train-file", default="synth-train.jsonl")
     ap.add_argument("--min-len", type=int, default=8, help="drop predicted spans shorter than this")
     args = ap.parse_args(argv)
@@ -114,7 +117,7 @@ def main(argv=None):
         tok = AutoTokenizer.from_pretrained(args.model)
         model = AutoModelForTokenClassification.from_pretrained(args.model, num_labels=2).cuda()
         p.update(message="tokenizing", force=True)
-        train = Rows(load(data / args.train_file), tok, args.max_len)
+        train = Rows(load(data / args.train_file), tok, args.max_len, args.stride)
         dev = Rows(load(data / "synth-dev.jsonl"), tok, args.max_len)
         targs = TrainingArguments(output_dir=str(out / "ckpt"), num_train_epochs=args.epochs, learning_rate=args.lr,
                                   per_device_train_batch_size=args.batch, per_device_eval_batch_size=32, bf16=True,

@@ -54,6 +54,30 @@ def tool_outputs(body):
     yield from walk(body)
 
 
+def commands(body) -> dict[str, str]:
+    """Tool call id -> shell command, from the agent's own calls in the same request."""
+    found = {}
+
+    def walk(obj):
+        if isinstance(obj, dict):
+            call, args = obj.get("call_id") or obj.get("id"), obj.get("input", obj.get("arguments"))
+            if obj.get("type") in ("tool_use", "function_call") and isinstance(call, str):
+                if isinstance(args, str):
+                    try:
+                        args = json.loads(args)
+                    except ValueError:
+                        args = None
+                if isinstance(args, dict) and isinstance(args.get("command", args.get("cmd")), str):
+                    found[call] = args.get("command", args.get("cmd"))
+            for v in obj.values():
+                walk(v)
+        elif isinstance(obj, list):
+            for v in obj:
+                walk(v)
+    walk(body)
+    return found
+
+
 def strings(obj, path=()):
     if isinstance(obj, str):
         yield path, obj
@@ -78,8 +102,8 @@ class Redactor:
         self.url, self.timeout = url.rstrip("/"), timeout
         self.cache: dict[str, str] = {}
 
-    def _guard(self, texts: list[str]) -> list[list]:
-        req = urllib.request.Request(self.url + "/redact", data=json.dumps({"texts": texts}).encode(),
+    def _guard(self, texts: list[str], cmds: list) -> list[list]:
+        req = urllib.request.Request(self.url + "/redact", data=json.dumps({"texts": texts, "commands": cmds}).encode(),
                                      headers={"content-type": "application/json"})
         with urllib.request.urlopen(req, timeout=self.timeout) as r:
             return json.load(r)["spans"]
@@ -94,14 +118,17 @@ class Redactor:
         if not slots:
             return raw, None
         t0 = time.perf_counter()
-        items = [(c, k, p, s) for c, k in slots for p, s in strings(c[k]) if len(s) >= MIN_LEN]
-        key = lambda s: hashlib.sha256(s.encode()).hexdigest()
-        new = list({key(s): s for *_, s in items if key(s) not in self.cache}.items())
+        ran = commands(body)
+        items = [(c, k, p, s, ran.get(c.get("tool_use_id") or c.get("call_id"))) for c, k in slots
+                 for p, s in strings(c[k]) if len(s) >= MIN_LEN]
+        key = lambda s, cmd: hashlib.sha256(json.dumps([s, cmd]).encode()).hexdigest()
+        new = list({key(s, cmd): (s, cmd) for *_, s, cmd in items if key(s, cmd) not in self.cache}.items())
         status = "ok"
         if new:
             try:
                 replacements = {}
-                for (h, s), spans in zip(new, self._guard([s for _, s in new]), strict=True):
+                spans_for = self._guard([s for _, (s, _) in new], [cmd for _, (_, cmd) in new])
+                for (h, (s, _)), spans in zip(new, spans_for, strict=True):
                     if any(type(a) is not int or type(b) is not int or not 0 <= a < b <= len(s) for a, b in spans):
                         raise ValueError("invalid guard span")
                     replacements[h] = apply(s, spans) if spans else s
@@ -109,8 +136,8 @@ class Redactor:
             except Exception as e:  # fail closed, and do not cache the failure
                 status = f"guard_error: {type(e).__name__}"
         redacted = 0
-        for c, k, p, s in items:
-            out = self.cache.get(key(s), WITHHELD)
+        for c, k, p, s, cmd in items:
+            out = self.cache.get(key(s, cmd), WITHHELD)
             if out != s:
                 redacted += 1
                 c[k] = put(c[k], p, out)

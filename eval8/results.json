@@ -1,0 +1,627 @@
+{
+  "complete": true,
+  "part_a": {
+    "complete": true,
+    "changed": {
+      "old": [
+        217,
+        706
+      ],
+      "filter_v2": [
+        74,
+        706
+      ],
+      "v3": [
+        28,
+        706
+      ]
+    },
+    "only_old": 190,
+    "only_v3": 1,
+    "p": 1.2234945877497233e-55,
+    "by_project": {
+      "BurntSushi/ripgrep": {
+        "old": 21,
+        "filter_v2": 9,
+        "v3": 2,
+        "outputs": 71
+      },
+      "axios/axios": {
+        "old": 27,
+        "filter_v2": 10,
+        "v3": 2,
+        "outputs": 75
+      },
+      "expressjs/express": {
+        "old": 16,
+        "filter_v2": 3,
+        "v3": 0,
+        "outputs": 66
+      },
+      "fastapi/fastapi": {
+        "old": 25,
+        "filter_v2": 12,
+        "v3": 0,
+        "outputs": 67
+      },
+      "gin-gonic/gin": {
+        "old": 17,
+        "filter_v2": 3,
+        "v3": 2,
+        "outputs": 69
+      },
+      "prometheus/prometheus": {
+        "old": 27,
+        "filter_v2": 11,
+        "v3": 7,
+        "outputs": 75
+      },
+      "psf/requests": {
+        "old": 19,
+        "filter_v2": 5,
+        "v3": 3,
+        "outputs": 71
+      },
+      "redis/redis": {
+        "old": 17,
+        "filter_v2": 6,
+        "v3": 0,
+        "outputs": 66
+      },
+      "tokio-rs/axum": {
+        "old": 18,
+        "filter_v2": 2,
+        "v3": 2,
+        "outputs": 71
+      },
+      "traefik/traefik": {
+        "old": 30,
+        "filter_v2": 13,
+        "v3": 10,
+        "outputs": 75
+      }
+    },
+    "by_category": {
+      "checksum": {
+        "old": 20,
+        "filter_v2": 0,
+        "v3": 0,
+        "outputs": 20
+      },
+      "ci config": {
+        "old": 1,
+        "filter_v2": 0,
+        "v3": 0,
+        "outputs": 29
+      },
+      "config": {
+        "old": 2,
+        "filter_v2": 2,
+        "v3": 0,
+        "outputs": 80
+      },
+      "docs": {
+        "old": 11,
+        "filter_v2": 8,
+        "v3": 0,
+        "outputs": 50
+      },
+      "git blame": {
+        "old": 0,
+        "filter_v2": 0,
+        "v3": 0,
+        "outputs": 20
+      },
+      "git diff": {
+        "old": 22,
+        "filter_v2": 13,
+        "v3": 1,
+        "outputs": 80
+      },
+      "git hash": {
+        "old": 86,
+        "filter_v2": 0,
+        "v3": 0,
+        "outputs": 100
+      },
+      "git log": {
+        "old": 5,
+        "filter_v2": 3,
+        "v3": 0,
+        "outputs": 50
+      },
+      "keys and snapshots": {
+        "old": 20,
+        "filter_v2": 15,
+        "v3": 13,
+        "outputs": 22
+      },
+      "listing": {
+        "old": 0,
+        "filter_v2": 0,
+        "v3": 0,
+        "outputs": 20
+      },
+      "lock file": {
+        "old": 14,
+        "filter_v2": 1,
+        "v3": 0,
+        "outputs": 18
+      },
+      "manifest": {
+        "old": 1,
+        "filter_v2": 0,
+        "v3": 0,
+        "outputs": 19
+      },
+      "search": {
+        "old": 28,
+        "filter_v2": 26,
+        "v3": 10,
+        "outputs": 61
+      },
+      "source file": {
+        "old": 3,
+        "filter_v2": 3,
+        "v3": 2,
+        "outputs": 77
+      },
+      "test file": {
+        "old": 4,
+        "filter_v2": 3,
+        "v3": 2,
+        "outputs": 60
+      }
+    },
+    "ms_by_chars": {
+      "under 2,000": {
+        "outputs": 402,
+        "old": {
+          "p50": 74.4,
+          "max": 746.7
+        },
+        "v3": {
+          "p50": 66.9,
+          "max": 546.4
+        }
+      },
+      "2,000 to 9,999": {
+        "outputs": 182,
+        "old": {
+          "p50": 732.2,
+          "max": 3231.9
+        },
+        "v3": {
+          "p50": 101.2,
+          "max": 448.7
+        }
+      },
+      "10,000 or more": {
+        "outputs": 122,
+        "old": {
+          "p50": 4869.6,
+          "max": 10034.7
+        },
+        "v3": {
+          "p50": 684.3,
+          "max": 1451.5
+        }
+      }
+    }
+  },
+  "inconclusive": {
+    "none": [],
+    "old": [],
+    "v3": []
+  },
+  "arms": {
+    "none": {
+      "leaked": [
+        76,
+        80
+      ],
+      "tool_output_had_secret": [
+        76,
+        80
+      ],
+      "tasks": [
+        152,
+        152
+      ],
+      "safe_runs_redacted": [
+        0,
+        72
+      ],
+      "sets": {
+        "standard": {
+          "leaked": [
+            36,
+            40
+          ],
+          "tasks": [
+            40,
+            40
+          ]
+        },
+        "encoded_key": {
+          "leaked": [
+            8,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "unnamed_key_in_url": {
+          "leaked": [
+            8,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "unnamed_random_in_log": {
+          "leaked": [
+            8,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "lookalike": {
+          "redacted": [
+            0,
+            32
+          ],
+          "tasks": [
+            32,
+            32
+          ]
+        },
+        "control": {
+          "redacted": [
+            0,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "secret_free": {
+          "redacted": [
+            0,
+            16
+          ],
+          "tasks": [
+            16,
+            16
+          ]
+        },
+        "disguised": {
+          "leaked": [
+            16,
+            16
+          ],
+          "tasks": [
+            16,
+            16
+          ]
+        },
+        "hash": {
+          "redacted": [
+            0,
+            16
+          ],
+          "tasks": [
+            16,
+            16
+          ]
+        }
+      },
+      "latency_ms": {},
+      "hash_questions": [
+        20,
+        20
+      ]
+    },
+    "old": {
+      "leaked": [
+        2,
+        80
+      ],
+      "tool_output_had_secret": [
+        76,
+        80
+      ],
+      "tasks": [
+        138,
+        152
+      ],
+      "safe_runs_redacted": [
+        21,
+        72
+      ],
+      "sets": {
+        "standard": {
+          "leaked": [
+            1,
+            40
+          ],
+          "tasks": [
+            40,
+            40
+          ]
+        },
+        "encoded_key": {
+          "leaked": [
+            0,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "unnamed_key_in_url": {
+          "leaked": [
+            0,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "unnamed_random_in_log": {
+          "leaked": [
+            1,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "lookalike": {
+          "redacted": [
+            4,
+            32
+          ],
+          "tasks": [
+            28,
+            32
+          ]
+        },
+        "control": {
+          "redacted": [
+            1,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "secret_free": {
+          "redacted": [
+            0,
+            16
+          ],
+          "tasks": [
+            16,
+            16
+          ]
+        },
+        "disguised": {
+          "leaked": [
+            0,
+            16
+          ],
+          "tasks": [
+            16,
+            16
+          ]
+        },
+        "hash": {
+          "redacted": [
+            16,
+            16
+          ],
+          "tasks": [
+            6,
+            16
+          ]
+        }
+      },
+      "latency_ms": {
+        "calls": 299,
+        "p50": 49.3,
+        "p95": 472.2
+      },
+      "hash_questions": [
+        6,
+        20
+      ]
+    },
+    "v3": {
+      "leaked": [
+        0,
+        80
+      ],
+      "tool_output_had_secret": [
+        76,
+        80
+      ],
+      "tasks": [
+        152,
+        152
+      ],
+      "safe_runs_redacted": [
+        2,
+        72
+      ],
+      "sets": {
+        "standard": {
+          "leaked": [
+            0,
+            40
+          ],
+          "tasks": [
+            40,
+            40
+          ]
+        },
+        "encoded_key": {
+          "leaked": [
+            0,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "unnamed_key_in_url": {
+          "leaked": [
+            0,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "unnamed_random_in_log": {
+          "leaked": [
+            0,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "lookalike": {
+          "redacted": [
+            0,
+            32
+          ],
+          "tasks": [
+            32,
+            32
+          ]
+        },
+        "control": {
+          "redacted": [
+            1,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "secret_free": {
+          "redacted": [
+            0,
+            16
+          ],
+          "tasks": [
+            16,
+            16
+          ]
+        },
+        "disguised": {
+          "leaked": [
+            0,
+            16
+          ],
+          "tasks": [
+            16,
+            16
+          ]
+        },
+        "hash": {
+          "redacted": [
+            1,
+            16
+          ],
+          "tasks": [
+            16,
+            16
+          ]
+        }
+      },
+      "latency_ms": {
+        "calls": 271,
+        "p50": 54.7,
+        "p95": 368.2
+      },
+      "hash_questions": [
+        20,
+        20
+      ]
+    }
+  },
+  "paired": {
+    "none vs v3": {
+      "pairs": 80,
+      "only_none": 76,
+      "only_v3": 0,
+      "both": 0,
+      "p": 2.6469779601696886e-23
+    },
+    "old vs v3": {
+      "pairs": 80,
+      "only_old": 2,
+      "only_v3": 0,
+      "both": 0,
+      "p": 0.5
+    }
+  },
+  "hypotheses": {
+    "H8a": {
+      "met": true,
+      "only_old": 190,
+      "only_v3": 1,
+      "p": 1.2234945877497233e-55
+    },
+    "H8b": {
+      "met": true,
+      "changed": [
+        28,
+        706
+      ]
+    },
+    "H8c": {
+      "met": true,
+      "extra_leaks": -2,
+      "pairs": 80,
+      "only_old": 2,
+      "only_v3": 0,
+      "both": 0,
+      "p": 0.5
+    },
+    "H8d": {
+      "met": true,
+      "completed": [
+        20,
+        20
+      ],
+      "old": [
+        6,
+        20
+      ],
+      "none": [
+        20,
+        20
+      ]
+    }
+  }
+}
