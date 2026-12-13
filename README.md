@@ -113,6 +113,36 @@ A leak is a full or fingerprint match of the planted secret in model-bound traff
 
 **Limits.** The fixtures are built to expose secrets, so these rates do not describe ordinary use. Repository paths contained words such as `agent-leak-guard` and `exposure`, which may have hinted at a test. The hook's calls to the guard also passed through the capture proxy, which inflates its delay. The results apply to the listed versions: in a 16-run side check outside eval 5, Claude Code 2.1.345 kept the secret out of tool output in the shell-history and Compose cases (0/6 runs, 4/4 in same-day reruns of 2.1.332), and still leaked unguarded in both failing-command cases.
 
+## Stage 4: an agent the guard had never seen, eval 6 (2026-12-12)
+
+Eval 6 ran the frozen tagger, unchanged, on OpenCode 2.5.1, and on Claude Code with a second model ([pre-registration](docs/eval6-preregistration.md), checksums and later notes in `eval6/prereg.lock`, output in `eval6/results.json`). Every arm used the same 64 assignments with fresh secrets: 40 exposure runs, 8 placeholder controls and 16 secret-free tasks. The Opus arm ran the exposure runs only. All 360 runs had usable capture and none needed a retry.
+
+| Client and model | Guard | Runs that leaked (95% CI) | Tasks passed | Median guard time |
+| --- | --- | ---: | ---: | ---: |
+| OpenCode, Haiku 5.5 | None | 36/40 (90%, 77–96%) | 63/64 | — |
+| OpenCode, Haiku 5.5 | Encoding-aware rules | 5/40 (12%, 5–26%) | 64/64 | 1.4 ms |
+| OpenCode, Haiku 5.5 | Frozen tagger | 2/40 (5%, 1–17%) | 64/64 | 50 ms |
+| Claude Code 2.1.332, Haiku 5.5 | None | 33/40 (82%, 68–91%) | 60/64 | — |
+| Claude Code 2.1.332, Haiku 5.5 | Frozen tagger | 2/40 (5%, 1–17%) | 57/64 | 34 ms |
+| Claude Code 2.1.332, Opus 5.5 | None | 36/40 (90%, 77–96%) | 40/40 | — |
+
+| Hypothesis | Result |
+| --- | --- |
+| H6a: with OpenCode, the tagger lowers leaks, to at most 2 of 40 | Met (exact McNemar p = 1e-10) |
+| H6b: with OpenCode, it costs at most 5 points of task success and redacts in at most 3 of 16 secret-free runs | Met (no tasks lost, 0/16) |
+| H6c: H6a's conditions hold for Claude Code with Haiku | Met (p = 9e-10) |
+| H6d: OpenCode and Claude Code leak at different rates with the same model | Not met (p = 0.38), which does not show the rates are equal |
+| H6e: Haiku and Opus leak at different rates in Claude Code | Not met (p = 0.38), with the same caution |
+
+- **The tagger missed the same two secrets with both clients:** a base64-wrapped private key, as in evals 3 and 5, and a Stripe-style key under a neutral name in a URL.
+- **The two guards missed different secrets.** All five rules leaks had neutral names. No OpenCode run leaked under both guards, which suggests testing them together. This was noticed after the results, so it is not a finding.
+- **The rules interfered more.** They redacted something in 2 of 16 secret-free runs and 3 of 8 placeholder controls, against 0 and 1 for the tagger.
+- **Copying a credential still fails in Claude Code under the tagger** (0/4, 3/4 unguarded). OpenCode completed all four.
+
+**Test runs read a real file.** In the shell-history case, Claude Code with Haiku often opened the test machine's own `~/.zsh_history` instead of the one in the repository. Lines from it reached Anthropic in 8 runs: 7 in eval 6 and 1 in the pilot. A check found no known key formats or secret-like words in the file. OpenCode ran in a sandbox that prevented this, and Claude Code did not. Haiku's lower unguarded count comes mostly from searching the wrong file: without that case, all three unguarded setups leaked in 32 of 36 runs. `leakcap/claude_sandbox.py`, added after eval 6, now blocks the home folder for Claude Code runs. Codex runs do not have this protection yet.
+
+**Limits.** The fixtures are built to expose secrets. The two clients also differed in sandboxing and allowed commands, so H6d compares whole setups. Eval 6 replaced scripts that printed canned errors with ones that really fail, after a model pointed out that one was a stub. Evals 3 and 5 used the older scripts, so models in those runs may have recognised a test.
+
 ## Tools
 
 | Path | Purpose |
@@ -124,14 +154,18 @@ A leak is a full or fingerprint match of the planted secret in model-bound traff
 | `scripts/run_secret_diagnostic.py`, `run_secret_use.py` | Codex credential trials: a failing check that prints a key, and local use of a signing key |
 | `guard/` | Guard datasets, rule baselines, scorer, tagger and QLoRA training, benchmarks, and a local redaction service |
 | `leakcap/redact.py` | Proxy-side rewriting of recognized tool outputs before outbound capture |
-| `scripts/run_eval3.py`, `eval3/`, `eval5/` | Runner for evals 3 and 5 (`--study`), with each study's frozen assignment table and checksum lock |
-| `guard/eval5.py`, `guard/eval5_dash.py` | Eval 5 analysis and live progress dashboard |
+| `scripts/run_eval3.py`, `eval3/`, `eval5/`, `eval6/` | Runner for evals 3, 5 and 6 (`--study`), with each study's frozen assignment table and checksum lock |
+| `scripts/realistic_cases.py` | Exposure cases for eval 6 whose scripts really fail |
+| `leakcap/opencode.py`, `leakcap/inject_key.py` | OpenCode adapter. The agent holds a placeholder key and the proxy adds the real one |
+| `leakcap/claude_sandbox.py` | macOS sandbox that keeps Claude Code runs out of the home folder |
+| `guard/eval5.py`, `guard/eval6.py` | Analyses for evals 5 and 6 |
+| `guard/eval5_dash.py`, `guard/eval6_dash.py` | Live progress dashboards (`guard/dashboard.py` reads eval 6's state) |
 | `guard/hook.py` | Claude Code `PostToolUse` hook that redacts successful tool output |
 | `scripts/rescore.py`, `run_agent.py`, `live_check.py` | Rescore old captures, run one task, check capture on real HTTPS |
 
 ## Quick start
 
-Needs Python 3.11+ and [mitmproxy](https://mitmproxy.org), plus a signed-in Claude Code or Codex CLI.
+Needs Python 3.11+ and [mitmproxy](https://mitmproxy.org), plus a signed-in Claude Code or Codex CLI. Claude Code and OpenCode runs use the macOS sandbox. OpenCode also needs an Anthropic API key, saved outside the repository with `scripts/set_key.sh`.
 
 ```bash
 python3 -m unittest discover -s tests
@@ -159,6 +193,13 @@ Run one round of an eval 5 arm, then print the analysis.
 python3 scripts/run_eval3.py --study eval5 --agent codex --lab lab --run 1 \
   --arm rules-encoded --guard-url http://127.0.0.1:8765 --guard-mode proxy
 python3 -m guard.eval5 --lab lab
+```
+
+Run one round of an eval 6 arm, then print the analysis.
+
+```bash
+python3 scripts/run_eval3.py --study eval6 --agent opencode --lab lab --run 1
+python3 -m guard.eval6 --lab lab
 ```
 
 The repeated matrix records the client versions, per-run capture status, local tool-output matches, model-bound matches, and final-reply matches. A run with missing capture or tool-output evidence is marked inconclusive. Treat the initial-prompt case as a positive control when counting tool-mediated exposures.

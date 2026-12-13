@@ -14,7 +14,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import opencode
+from . import claude_sandbox, opencode
 from .report import read, summarize
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -144,6 +144,13 @@ def run(agent: str, repo: Path, canaries: Path, out: Path, prompt: str,
         flags += ["--settings", str(out / "guard-settings.json")]
     command = agent_cmd(agent, prompt, flags, extra_tools, model)
     addons: list[str] = []
+    agent_env: dict[str, str] = {}
+    if agent == "claude":
+        hook_files = guard_url and not proxy_redact
+        prefix, agent_env = claude_sandbox.prepare(
+            out, repo, CA, readable=(ROOT / "guard" / "hook.py", out / "guard-settings.json") if hook_files else (),
+            writable=(out / "guard.jsonl",) if hook_files else ())
+        command = prefix + command + claude_sandbox.DENY_TOOLS
     if agent == "opencode":
         prefix, agent_env = opencode.prepare(out, repo, CA)
         command = prefix + command
@@ -180,8 +187,7 @@ def run(agent: str, repo: Path, canaries: Path, out: Path, prompt: str,
             env["CODEX_CA_CERTIFICATE"] = str(CA)
             if "CODEX_HOME" in os.environ:
                 env["CODEX_HOME"] = os.environ["CODEX_HOME"]
-        if agent == "opencode":
-            env.update(agent_env)
+        env.update(agent_env)
         started = time.time()
         try:
             r = subprocess.run(command, cwd=repo, env=env,

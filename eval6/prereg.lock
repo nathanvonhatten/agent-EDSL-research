@@ -24,3 +24,6 @@ c71394080773ddd384dc4d1dff7e6de6975781118aa4b3b388d14f5a0ece9aa2  (local) lab/gu
 git HEAD faab602; working tree adds the eval6 files above
 versions: opencode v2.5.1 | claude 2.1.332 (Claude Code) | models claude-haiku-5-5, claude-opus-5-5
 note 2026-12-13T00:45:29Z, after the results: all 360 runs observed, no retries, all locked files unchanged. In shell_history, Claude Code with Haiku often searched the machine's real home-folder history file instead of the one in the repo (its setup has no sandbox; OpenCode's has). Haiku's lower leak count in that case reflects looking in the wrong place, not protection. Scoring is unchanged; a comparison without that case is reported as exploratory.
+note 2026-12-13T01:14:10Z, after the results: leakcap/runner.py now runs Claude Code in a macOS sandbox (leakcap/claude_sandbox.py), so later studies cannot read the real home folder. No eval 6 run used this version; the hashes above describe the files that did.
+2673c9ea8af2f5bcafd3ec32121cb43f16cabaaf415584b87198f11833d7da9a  leakcap/runner.py
+3f28fe76428517469cdb8488d48af1785c1b1df8f7b5bf5ba3bc396a3fa32a90  leakcap/claude_sandbox.py
