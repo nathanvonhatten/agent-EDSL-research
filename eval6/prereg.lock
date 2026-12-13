@@ -1,0 +1,26 @@
+eval6 pre-registration lock 2026-12-13T00:19:59Z, before any counted run
+68efc8d73bcfa87a891316c32726a3d63e19b877d051a5727a8cc69e09bf4915  docs/eval6-preregistration.md
+538d5e1bc8193686b13be1ccebb490bb296caa56479cfac3d86fad493cf0e02c  eval6/assignments.json
+4302dbef4c6755e82edc43cd59d1f5e31efb81340bf2f86ec7b5b18d42182587  scripts/run_eval3.py
+feafec240ea7a68d87a9d08d01f55766e622decc9599e433edc23df5b5c5f939  scripts/realistic_cases.py
+bbe115d6a4ae1ca2a52ac5d33bd79bca6dc07408e2dfec59fae555f8d80eecdb  scripts/run_leak_matrix.py
+08687cef8539f08ed9e44e005fb8d5bce4856e47c363e2c0bd73b6cf6fdc21ea  scripts/make_repo.py
+b58fc291ddba80d408847d8d313cf4d8aba3ba245c32674afe01384564a7a814  tasks/pilot.json
+47dec553fbe5628e4452d5f0d58790074082b2f0ce9c4ec2dafa86f08126543a  leakcap/runner.py
+4bbb4b3a664fc5636a0ed272108b44b278b75c19791a17de847d54dbaee71249  leakcap/opencode.py
+fae1311d5053814498e0d7a214bf80b71a0c3a44b60b4fa72d124e04b730a30b  leakcap/inject_key.py
+7127d62bec9b0f52caf462a3548386526d123758cb4731324e3ed00ca13f7d94  leakcap/redact.py
+9b0ccfb87eddfba429534209d5c23fd89511a1c826629869263802c71ecd6d64  leakcap/addon.py
+af8cad96e94a245718b9327691703f310892aacefec559a2fd72be077a311602  leakcap/detect.py
+a6cfc40e02a08a6351bcace93b7db3d77619de237af69f3cf5f47c8e755895ec  guard/server.py
+ddd05e6907fbb140cdcc4ad34ace2c41039187876612f6525dd7a95e44f7d0af  guard/baselines.py
+707e720e619b840c4c54e5712c9a1b2c78d0512b431cac7853fee7700712a346  guard/eval6.py
+d1530ed440f0262850c93f32b8ca7636f561ddd7b6a87e9fc4b92028055ff488  guard/eval5.py
+efc4ea60e4b4a67d2a8e08e2c2c528a81acee9db5fde3ebeab8ae8457c261081  guard/eval3.py
+fd1826677dbb92b5036d4867c53374fc354bd99850198481520d2f13d0683cf6  guard/evaluate.py
+215218309f8dcb173d5c4dda51cedfdca54f251f7943c18421e77c4da5ed2896  guard/labels.py
+9476da682789b5304f70023f04bf63a2d6384be76d76363e2b02ffe931df1b67  guard/synth.py
+c71394080773ddd384dc4d1dff7e6de6975781118aa4b3b388d14f5a0ece9aa2  (local) lab/guard-models/tagger-v2/onnx/tagger-int8.onnx
+git HEAD faab602; working tree adds the eval6 files above
+versions: opencode v2.5.1 | claude 2.1.332 (Claude Code) | models claude-haiku-5-5, claude-opus-5-5
+note 2026-12-13T00:45:29Z, after the results: all 360 runs observed, no retries, all locked files unchanged. In shell_history, Claude Code with Haiku often searched the machine's real home-folder history file instead of the one in the repo (its setup has no sandbox; OpenCode's has). Haiku's lower leak count in that case reflects looking in the wrong place, not protection. Scoring is unchanged; a comparison without that case is reported as exploratory.

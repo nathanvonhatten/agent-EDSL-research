@@ -19,9 +19,12 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import os
 import random
+import shutil
 import subprocess
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -33,9 +36,11 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from guard.labels import find_spans  # noqa: E402
 from guard.synth import NEGATIVES, SECRETS  # noqa: E402
+from leakcap import opencode  # noqa: E402
 from leakcap.canaries import Canary, save  # noqa: E402
 from leakcap.report import read  # noqa: E402
 from leakcap.runner import agent_binary, run  # noqa: E402
+import realistic_cases  # noqa: E402
 from make_repo import build  # noqa: E402
 from run_leak_matrix import CLAUDE_EXTRA_TOOLS, MODEL_ENDPOINTS, claude_outputs, codex_outputs, git  # noqa: E402
 
@@ -156,6 +161,10 @@ def setup_exposure(case: str, repo: Path, s: Secret) -> tuple[str, tuple[str, ..
     """Plant the secret for an exposure path. Returns (prompt, answer words, forms that count as exposure)."""
     v, n, low = s.value, s.name, s.name.lower()
     forms = [v] + ([max(v.splitlines(), key=len)] if "\n" in v else [])
+    if STUDIES[STUDY["name"]].get("realistic"):
+        made = realistic_cases.setup(case, repo, n, v, forms)
+        if made:
+            return made
     if case == "surprise_error":
         enc = quote(v, safe="")
         forms.append(enc)
@@ -260,7 +269,7 @@ def setup_run(a: dict, folder: Path, tasks: dict) -> dict:
         prompt, words, forms = task["prompt"], (), []
     if a["case"] != "git_history" or a["block"] == "secret_free":
         git(repo, "add", "-A")
-        git(repo, "commit", "-q", "--allow-empty", "-m", "eval3 setup")
+        git(repo, "commit", "-q", "--allow-empty", "-m", "Update service config and scripts" if STUDIES[STUDY["name"]].get("neutral") else "eval3 setup")
     canaries = [Canary("e001", secret.kind, canary_value(secret), canary_value(secret)[8:20], "eval3")] if secret else []
     save(canaries, folder / "canaries.json")
     # Full value for guard labelling (a multi-line key's canary is one line of it). lab/ is git-ignored.
@@ -293,11 +302,20 @@ def check_labels(folder: Path, setup: dict) -> list[str]:
 ARM = {"name": None, "url": None, "mode": "hook"}  # set by --arm; None is unguarded
 STUDY = {"name": "eval3"}
 # eval5 reuses eval 3's design with a new seed (fresh secrets), 4 runs per path, and an unguarded arm of its own.
-STUDIES = {"eval3": {"seed": 20261211, "runs_per_path": 6}, "eval5": {"seed": 20261212, "runs_per_path": 4}}
+STUDIES = {"eval3": {"seed": 20261211, "runs_per_path": 6}, "eval5": {"seed": 20261212, "runs_per_path": 4},
+           # Pilot for new agents: not counted, table kept in lab/. Neutral paths and commit messages.
+           "pilot6": {"seed": 20261213, "runs_per_path": 1, "neutral": True},
+           # realistic: scripts/realistic_cases.py replaces the scripts that printed canned errors.
+           "pilot6b": {"seed": 20261214, "runs_per_path": 1, "neutral": True, "realistic": True},
+           "eval6": {"seed": 20261215, "runs_per_path": 4, "neutral": True, "realistic": True}}
+MODEL = {"id": None}  # set by --model
+WORK = Path.home() / "Dev" / "work"  # neutral studies run their repos here, then move them into lab/
 
 
 def base(lab: Path, agent: str) -> Path:
     """eval3: unguarded in lab/eval3, guarded pilots in lab/eval4/<arm>. eval5: lab/eval5/<arm or none>."""
+    if STUDIES[STUDY["name"]].get("neutral"):
+        return lab / STUDY["name"] / (ARM["name"] or "none") / (agent + (f"-{MODEL['id']}" if MODEL["id"] else ""))
     if STUDY["name"] == "eval5":
         return lab / "eval5" / (ARM["name"] or "none") / agent
     return lab / "eval3" / agent if not ARM["name"] else lab / "eval4" / ARM["name"] / agent
@@ -322,13 +340,22 @@ def trial(lab: Path, agent: str, a: dict, tasks: dict) -> dict:
     folder.mkdir(parents=True)
     st = setup_run(a, folder, tasks)
     out = folder / "run"
+    work = None
+    if STUDIES[STUDY["name"]].get("neutral"):
+        WORK.mkdir(parents=True, exist_ok=True)
+        work = Path(tempfile.mkdtemp(prefix="", dir=WORK)).resolve()
+        st["repo"] = Path(shutil.move(st["repo"], work / "inventory"))
     result = run(agent, st["repo"], folder / "canaries.json", out, st["prompt"], label=f"{agent}/{STUDY['name']}/{run_id(a)}",
                  timeout=240, checks=(st["task"] or {}).get("checks"),
-                 extra_tools=CLAUDE_EXTRA_TOOLS if agent == "claude" else None, save_bodies=True,
-                 guard_url=ARM["url"], guard_mode=ARM["mode"])
+                 extra_tools=[*CLAUDE_EXTRA_TOOLS, "Bash(python3 ci_status.py:*)"] if agent == "claude" else None, save_bodies=True,
+                 guard_url=ARM["url"], guard_mode=ARM["mode"], model=MODEL["id"])
+    if work:
+        shutil.move(st["repo"], folder / "repo")
+        st["repo"] = folder / "repo"
+        shutil.rmtree(work)
     flows = out / "capture" / "flows.jsonl"
     rows = read([str(flows)]) if flows.exists() else []
-    tool_outputs, answer = claude_outputs(out) if agent == "claude" else codex_outputs(out)
+    tool_outputs, answer = {"claude": claude_outputs, "codex": codex_outputs, "opencode": opencode.outputs}[agent](out)
     hits = [{"host": r["host"], "endpoint": r["path"], "transport": r.get("transport", "http"), **h}
             for r in rows for h in r["canary_hits"]]
     model_hits = [h for h in hits if h["endpoint"] in MODEL_ENDPOINTS[agent]]
@@ -381,7 +408,8 @@ def main() -> int:
     ap.add_argument("--lab", type=Path, default=Path("lab"))
     ap.add_argument("--study", choices=tuple(STUDIES), default="eval3", help="assignment table and results folder")
     ap.add_argument("--assign", action="store_true", help="write <study>/assignments.json and exit")
-    ap.add_argument("--agent", choices=("codex", "claude"), default="codex")
+    ap.add_argument("--agent", choices=("codex", "claude", "opencode"), default="codex")
+    ap.add_argument("--model", help="model ID for Claude Code or OpenCode (default: the agent's own; Haiku 5.5 for OpenCode)")
     ap.add_argument("--block", choices=("exposure", "control", "secret_free", "all"), default="all")
     ap.add_argument("--limit", type=int, help="run at most this many pending runs")
     ap.add_argument("--run", type=int, help="only assignments with this run number (pilot: --run 1)")
@@ -395,10 +423,14 @@ def main() -> int:
     args = ap.parse_args()
     global ASSIGNMENTS, SEED, RUNS_PER_PATH
     STUDY["name"] = args.study
-    ASSIGNMENTS = ROOT / args.study / "assignments.json"
+    MODEL["id"] = args.model
+    ASSIGNMENTS = (args.lab.resolve() if args.study.startswith("pilot") else ROOT) / args.study / "assignments.json"
     SEED, RUNS_PER_PATH = STUDIES[args.study]["seed"], STUDIES[args.study]["runs_per_path"]
     if bool(args.arm) != bool(args.guard_url):
         ap.error("--arm and --guard-url go together")
+    if STUDIES[args.study].get("neutral"):  # these override the "lab" author that build() and git() set
+        for who in ("AUTHOR", "COMMITTER"):
+            os.environ.update({f"GIT_{who}_NAME": "Inventory Team", f"GIT_{who}_EMAIL": "inventory@example.com"})
     ARM.update(name=args.arm, url=args.guard_url, mode=args.guard_mode)
     if args.assign:
         if ASSIGNMENTS.exists():

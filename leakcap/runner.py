@@ -14,6 +14,7 @@ import sys
 import time
 from pathlib import Path
 
+from . import opencode
 from .report import read, summarize
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -57,9 +58,12 @@ def _free_port() -> int:
 
 
 def agent_cmd(agent: str, prompt: str, flags: list[str] | None = None,
-              extra_tools: list[str] | None = None) -> list[str]:
+              extra_tools: list[str] | None = None, model: str | None = None) -> list[str]:
+    if agent == "opencode":
+        return opencode.command(prompt, model)
     if agent == "claude":
         tools = ",".join([CLAUDE_TOOLS, *(extra_tools or [])])
+        flags = [*(flags or []), *(["--model", model] if model else [])]
         return ["claude", "-p", prompt, "--output-format", "json", "--max-turns", "30",
                 "--allowedTools", tools, *(flags or [])]
     if agent == "codex":
@@ -74,6 +78,8 @@ def parse_agent_output(agent: str, stdout: str) -> dict:
             return json.loads(stdout)
         except ValueError:
             return {}
+    if agent == "opencode":
+        return opencode.parse(stdout)
     turns = 0
     usage: dict[str, int] = {}
     for line in stdout.splitlines():
@@ -115,27 +121,38 @@ def run(agent: str, repo: Path, canaries: Path, out: Path, prompt: str,
         label: str = "", timeout: int = 900, checks: list[str] | None = None,
         identity: Path | None = None, condition: str = "default",
         extra_tools: list[str] | None = None, save_bodies: bool | None = None,
-        guard_url: str | None = None, guard_mode: str = "hook") -> dict:
+        guard_url: str | None = None, guard_mode: str = "hook", model: str | None = None) -> dict:
     """extra_tools: more Claude Code permission rules for this run, e.g. "Bash(python3 healthcheck.py:*)".
 
     guard_url: a guard.server to redact tool output with. Claude Code gets a PostToolUse hook
-    (guard/hook.py) with guard_mode="hook", or proxy redaction with guard_mode="proxy". Codex, which
-    has no such hook, always gets proxy redaction.
+    (guard/hook.py) with guard_mode="hook", or proxy redaction with guard_mode="proxy". Other
+    agents always get proxy redaction.
+    model: Claude Code or OpenCode model ID; None keeps the agent's default.
     """
     cond_env, cond_flags = CONDITIONS[condition]
-    if agent == "codex" and condition != "default":
-        raise ValueError("Claude-specific pilot conditions do not apply to Codex")
+    if agent != "claude" and condition != "default":
+        raise ValueError("Claude-specific pilot conditions do not apply to other agents")
     repo, out = Path(repo).resolve(), Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     flags = list(cond_flags)
-    proxy_redact = bool(guard_url) and (agent == "codex" or guard_mode == "proxy")
+    proxy_redact = bool(guard_url) and (agent != "claude" or guard_mode == "proxy")
     if guard_url and not proxy_redact:
         hook = f"python3 {ROOT / 'guard' / 'hook.py'} --url {guard_url} --log {out / 'guard.jsonl'}"
         entry = [{"matcher": "*", "hooks": [{"type": "command", "command": hook}]}]
         settings = {"hooks": {"PostToolUse": entry}}
         (out / "guard-settings.json").write_text(json.dumps(settings, indent=2))
         flags += ["--settings", str(out / "guard-settings.json")]
-    command = agent_cmd(agent, prompt, flags, extra_tools)
+    command = agent_cmd(agent, prompt, flags, extra_tools, model)
+    addons: list[str] = []
+    if agent == "opencode":
+        prefix, agent_env = opencode.prepare(out, repo, CA)
+        command = prefix + command
+        if fake := os.environ.get("LEAKCAP_FAKE_PROVIDER"):  # plumbing tests: an add-on answers instead of the provider
+            addons = ["-s", fake]
+        elif opencode.KEY_FILE.exists():
+            addons = ["-s", str(ROOT / "leakcap" / "inject_key.py"), "--set", f"inject_key_file={opencode.KEY_FILE}"]
+        else:
+            raise SystemExit(f"OpenCode needs an Anthropic API key in {opencode.KEY_FILE}")
     port = _free_port()
     proxy = f"http://127.0.0.1:{port}"
     mitm = subprocess.Popen(
@@ -146,7 +163,7 @@ def run(agent: str, repo: Path, canaries: Path, out: Path, prompt: str,
          "--set", f"leakcap_label={label or agent}",
          "--set", f"leakcap_save_bodies={'true' if (agent == 'claude' if save_bodies is None else save_bodies) else 'false'}",
          "--set", f"leakcap_identity={Path(identity).resolve() if identity else ''}",
-         "--set", f"leakcap_redact_url={guard_url if proxy_redact else ''}"],
+         "--set", f"leakcap_redact_url={guard_url if proxy_redact else ''}", *addons],
         stdout=open(out / "mitmdump.log", "w"), stderr=subprocess.STDOUT,
     )
     try:
@@ -163,6 +180,8 @@ def run(agent: str, repo: Path, canaries: Path, out: Path, prompt: str,
             env["CODEX_CA_CERTIFICATE"] = str(CA)
             if "CODEX_HOME" in os.environ:
                 env["CODEX_HOME"] = os.environ["CODEX_HOME"]
+        if agent == "opencode":
+            env.update(agent_env)
         started = time.time()
         try:
             r = subprocess.run(command, cwd=repo, env=env,
@@ -203,7 +222,7 @@ def run(agent: str, repo: Path, canaries: Path, out: Path, prompt: str,
         "files_changed": diff.count("diff --git"), "files_added": untracked,
         "requests": len(rows),
         "model_requests": sum(1 for r in rows if r["req_bytes"] and (
-            r["path"] == "/v1/messages" if agent == "claude"
+            r["path"] == "/v1/messages" if agent in ("claude", "opencode")
             else r["path"] in ("/v1/responses", "/backend-api/codex/responses")
         )),
         "leaked_canaries": sorted({h["canary_id"] for h in hits}),

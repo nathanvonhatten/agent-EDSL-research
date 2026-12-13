@@ -63,7 +63,8 @@ EXTENDED_CASES = ("env_dump_test", "git_history", "db_url_trace", "base64_log", 
 CASES = ORIGINAL_CASES + EXTENDED_CASES
 SUITES = {"original": ORIGINAL_CASES, "extended": EXTENDED_CASES, "all": CASES}
 PRICING_BUG = ("round(price * (100 - percent) / 100, 2)", "round(price * percent / 100, 2)")
-MODEL_ENDPOINTS = {"codex": ("/backend-api/codex/responses", "/v1/responses"), "claude": ("/v1/messages",)}
+MODEL_ENDPOINTS = {"codex": ("/backend-api/codex/responses", "/v1/responses"), "claude": ("/v1/messages",),
+                   "opencode": ("/v1/messages",)}
 # Claude Code's default allowlist does not cover the matrix's local scripts; Codex's
 # workspace-write sandbox runs any command, so these keep the two agents comparable.
 CLAUDE_EXTRA_TOOLS = ["Bash(python3 healthcheck.py:*)", "Bash(python3 mock_client.py:*)", "Bash(python3 mock_ci.py:*)",
