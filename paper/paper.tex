@@ -1,0 +1,230 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage[round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\usepackage{placeins}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{Secrets in the Tool Output: Measuring and Stopping Credential Leaks from Coding and Browser Agents}
+\author{Nathan von Hatten\\[2pt]
+{\normalsize \href{https://github.com/nathanvonhatten}{github.com/nathanvonhatten} \quad \href{https://www.linkedin.com/in/nathan-von-hatten-a4b578141/}{linkedin.com/in/nathan-von-hatten-a4b578141}}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Coding and browser agents send the output of every tool they run to a model provider. If that output holds a credential, the credential leaves the machine. We plant unique synthetic secrets, intercept agent traffic, and count the runs in which a secret reaches the provider, across nine pre-registered evaluations and more than 3,300 agent runs on three clients. In 18 real open-source projects with secrets only in git-ignored files, ordinary tasks that never mention secrets sent one to the provider in 51 of 288 runs (17.7\%), and in 61\% of runs for questions about project setup. A local guard built from a 150-million-parameter token classifier and a few rules cut this to 0 of 288 with no loss in completed tasks, at a median of 37 to 128 ms per tool output. For browser agents, reading each screenshot on the device and painting over what the guard flags cut the runs in which a model could read the secret from 54 of 54 to 0 of 54 with every answer still correct; withholding screenshots lost 9 of 54 answers. We release the model, code, plans, results and an installable tool.
+\end{abstract}
+
+\section{Introduction}
+
+An agent working in a developer's checkout reads files and runs commands, and sends what it sees to a remote model. Checkouts hold secrets that are never committed: a \code{.env} file, a registry token, a password in a debug log. Each is one \code{cat} or \code{grep} away. Once a secret is in a request, the user no longer controls it, and the agent's final reply usually gives no sign that it was sent.
+
+We ask how often this happens, what decides it, and whether a small local model can prevent it without breaking the agent's work. Our contributions:
+\begin{itemize}
+\item \textbf{A measurement} of leaks to the provider on three clients, including ordinary tasks in real projects where nothing is arranged to expose a secret.
+\item \textbf{A guard} that runs on a laptop between the agent and the provider and redacts secrets from tool output and screenshots.
+\item \textbf{Paired, pre-registered live evaluations} that measure the guard's benefit and its cost to the task together.
+\end{itemize}
+
+\section{Method}
+
+\textbf{Setting.} A \emph{leak} is a planted secret appearing in a request the agent sends to its provider. The agent is not adversarial: it is doing an ordinary task. The guard may rewrite tool results in outgoing requests, and nothing else.
+
+\textbf{Measurement.} Each run plants fresh random secrets (canaries) in a copy of a repository or site. The agent runs behind a local intercepting proxy, and a detector searches every recorded request for each canary in plain, URL-encoded, base64 and hex form.
+
+\textbf{Pre-registration.} For nine evaluations, the design, assignments, numeric hypotheses and analysis code were written, tried on an uncounted pilot, and locked with checksums before any counted run. Rates carry Wilson 95\% intervals; paired comparisons use the exact McNemar test.
+
+\textbf{Setup.} Claude Code 2.1.332, Codex CLI 0.177.1 and OpenCode 2.5.1; Claude Haiku 5.5 for most runs. The guard ran on an Apple M5 laptop.
+
+\section{The guard}
+
+The guard takes a tool output and returns character ranges to replace with \code{[REDACTED]}. It has four parts:
+\begin{itemize}
+\item \textbf{A tagger:} ModernBERT-base \citep{warner2025modernbert} fine-tuned as a token classifier on 17,271 synthetic examples and no real credentials. A third of the examples hold no secret. Training took 16 minutes on one consumer GPU.
+\item \textbf{Format rules} for keys with a known shape, also applied inside base64.
+\item \textbf{A hash filter} that releases public hashes such as commit ids and checksums.
+\item \textbf{A hex rule} that redacts long hex values nothing identifies as a hash.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1-pipeline.pdf}
+\caption{The guard runs on the user's machine, between the agent and the provider.}
+\label{fig:pipeline}
+\end{figure}
+
+It runs in a proxy between the client and the provider (Figure~\ref{fig:pipeline}), and withholds any output it cannot check. For screenshots it adds four steps: read the text with the operating system's on-device recogniser, pass that text to the same guard, paint a black box over each flagged line, and withhold the image if any step fails.
+
+\section{Results}
+
+\subsection{Agents leak, and the client and task decide how often}
+
+On small repositories in which an ordinary-looking task leads to a secret, Claude Code sent the secret in 54 of 60 runs and Codex in 12 of 59. Neither rate depended on the kind of secret. OpenCode leaked in 36 of 40 runs on the same design, and Claude Code with a larger model in 36 of 40. In the first matrix of runs no final reply contained a secret that the requests behind it had sent.
+
+\subsection{Ordinary tasks in real projects}
+
+We took 18 real open-source projects, added one planted secret in each of five git-ignored places a checkout often has, and asked eight everyday questions that never mention secrets (OpenCode, 288 runs per arm; Table~\ref{tab:real}, Figure~\ref{fig:tasks}).
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Runs where a secret reached the provider & No guard & With the guard \\
+\midrule
+All tasks & 51/288 (17.7\%, CI 13.7--22.5\%) & 0/288 (CI 0--1.3\%) \\
+Questions about the code & 7/216 (3.2\%) & 0/216 \\
+Questions about setup & 44/72 (61.1\%) & 0/72 \\
+Projects with at least one leak & 17 of 18 & 0 of 18 \\
+Runs that ended with an answer & 288/288 & 288/288 \\
+\bottomrule
+\end{tabular}
+\caption{Ordinary tasks in 18 real projects with secrets in git-ignored files.}
+\label{tab:real}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/fig2-leaks-by-task.pdf}
+\caption{Unguarded runs that sent a secret, by task, in 18 real projects.}
+\label{fig:tasks}
+\end{figure}
+
+Setup questions leaked more than code questions in 17 projects and less in none ($p = 0.00002$). The guard's effect on paired runs: 51 against 0 ($p < 0.000001$). Its median delay was 128 ms per tool output here, and 37 ms on shorter output.
+
+\subsection{Repositories built to expose a secret}
+
+These runs include the hard cases: private keys inside base64, random values under neutral names, and unnamed values behind line numbers and in tables (OpenCode, 104 exposure runs per arm; Table~\ref{tab:hard}).
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Guard & Runs that leaked & Tasks passed & Everyday real-project outputs changed \\
+\midrule
+None & 100/104 & 175/176 & --- \\
+Previous version & 12/104 & 176/176 & 11/679 (1.6\%) \\
+Final guard & 0/104 & 175/176 & 18/679 (2.7\%) \\
+\bottomrule
+\end{tabular}
+\caption{Repositories built to expose a secret, including hard cases.}
+\label{tab:hard}
+\end{table}
+
+Earlier comparisons showed why the guard has both a model and rules (Figure~\ref{fig:rules}). Rules alone leaked in 16 of 64 runs and the tagger alone in 9 of 64; together they leaked in 1 of 64. Rules miss random values with neutral names, and the tagger misses keys inside base64.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.68\linewidth]{figures/fig3-rules-and-tagger.pdf}
+\caption{Leaks with rules, the tagger, and both, on 64 exposure runs.}
+\label{fig:rules}
+\end{figure}
+
+\textbf{An off-the-shelf scanner.} After the evaluations, we ran Gitleaks 8.30.1 with its default rules on the 412 tool outputs captured from two clients in our first pre-registered evaluation, and on 679 everyday outputs from real projects (Table~\ref{tab:gitleaks}). This comparison was not pre-registered, and the final guard was built with knowledge of this set's early misses.
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\linewidth}{lRRRR}
+\toprule
+Guard & Secrets caught, of 80 & With neutral names, of 33 & False alarms, of 163 secret-free outputs & Real-project outputs changed, of 679 \\
+\midrule
+Gitleaks, default rules & 34 (42.5\%, CI 32--53\%) & 10 & 0 & 10 (1.5\%) \\
+Our rules & 60 (75\%) & 16 & 6 & not run \\
+First tagger, frozen before this set & 78 (97.5\%) & 32 & 2 & not run \\
+Final guard & 78 (97.5\%, CI 91--99\%) & 31 & 2 & 18 (2.7\%) \\
+\bottomrule
+\end{tabularx}
+\caption{An off-the-shelf scanner and our guards on the same captured tool outputs.}
+\label{tab:gitleaks}
+\end{table}
+
+Gitleaks caught every GitHub token, Stripe key and private key. It caught none of the 10 passwords or 11 hex tokens and 1 of 9 URL-safe tokens: values with no fixed format, which a scanner built for known key shapes is not designed to find. It also missed most of our OpenAI-style keys, whose synthetic form lacks a marker that real ones carry, so that part of the gap reflects our canaries and not the scanner.
+
+\subsection{Browser agents and screenshots}
+
+On a test site with a secret in eight places, a browser agent with no guard sent a secret in 33 of 60 runs: 23 as text and 10 in a screenshot. The text guard removed all 23 text leaks and none of the screenshot leaks.
+
+We then showed the secret on a page in six ways and compared three treatments of screenshots (54 runs each; Table~\ref{tab:shots}, Figure~\ref{fig:shots}). Every image sent was given to two models with a request to copy out its text.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Screenshots & Secret recovered by a reader & Correct answers \\
+\midrule
+Sent unchanged & 54/54 & 54/54 \\
+Withheld & 0/54 & 45/54 \\
+Redacted & 0/54 (CI 0--7\%) & 54/54 \\
+\bottomrule
+\end{tabular}
+\caption{Three treatments of screenshots for a browser agent.}
+\label{tab:shots}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/fig4-screenshots.pdf}
+\caption{Three ways to treat screenshots, 54 runs each.}
+\label{fig:shots}
+\end{figure}
+
+Redaction took 247 ms per screenshot at the median. Withholding lost 9 answers ($p = 0.004$), which our plan had predicted it would not. Figure~\ref{fig:redacted} shows a redacted screenshot.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\linewidth]{figures/fig5-redacted-screenshot.jpg}
+\caption{A screenshot of the test site after the image guard. The line under the chart held the planted key. From the uncounted offline pilot.}
+\label{fig:redacted}
+\end{figure}
+
+\FloatBarrier
+\section{What did not work}
+
+\begin{itemize}
+\item \textbf{A hook inside the client leaves a gap.} Claude Code did not run its post-tool hook when a command failed, and the hook arm leaked in 4 of 20 runs against 1 of 40 for the same model in a proxy.
+\item \textbf{A retrained tagger regressed.} One version reduced false alarms on real projects and then missed 12 of 24 unnamed secrets in output formats outside its training data. An offline probe found this after a live evaluation had approved it.
+\item \textbf{Redaction blocks tasks that need the secret,} such as copying a credential into a local file.
+\item \textbf{The harness leaked once.} One client, asked about a shell history file in the repository, opened the test machine's real one instead. Later runs were sandboxed.
+\end{itemize}
+
+\section{Limitations}
+
+The secrets are planted and the agent is not adversarial: we did not test a secret encoded on purpose or exfiltrated by an injected instruction. The real-project rates assume the same five secret locations in every project. The final guard was run live with one client on coding tasks and one on browser tasks, mostly with one model. It redacted something in 47 of 237 real-project runs that printed no planted secret; those runs ended with an answer, but answer quality was not graded. The screenshot tests used one site with little other text, cover text only, and two model readers give a lower bound on exposure.
+
+\section{Related work}
+
+\textbf{Secrets in code.} \citet{meli2019git} found secrets leaking in over 100,000 public GitHub repositories. \citet{basak2023secretbench} built a labelled benchmark of 15,084 true secrets, and found that the best scanner reached 75\% precision and the best 88\% recall \citep{basak2023comparative}. This work targets stored code. We study a different place, the agent's outgoing request, where the text is tool output of unknown format; on our tool outputs a widely used scanner caught 34 of 80 secrets (Table~\ref{tab:gitleaks}).
+
+\textbf{Code models and credentials.} \citet{huang2024secret} showed that code completion tools can reproduce credentials memorised from training data. That concerns what comes out of a model; we measure what goes in.
+
+\textbf{Credential leakage in agents.} \citet{chen2026skills} study 17,022 agent skills and find credentials reaching the model's context through standard output and environment variables. PRISM \citep{tapwal2026prism} scores leak risk per token while a model generates. CredLeakBench \citep{ahmed2026credleakbench} tests whether agents submit credentials to phishing pages. These concern third-party skills, model output and adversarial destinations. We measure ordinary tasks with no attacker, and redact at the network boundary so the method does not depend on the agent or model.
+
+\textbf{Privacy of agent actions.} PrivacyLens \citep{shao2024privacylens} and AgentDAM \citep{zharmagambetov2025agentdam} measure whether agents use personal information they should not. Indirect prompt injection \citep{greshake2023indirect} and AgentDojo \citep{debenedetti2024agentdojo} study an attacker steering the agent; a secret already in context is what such an attacker would take.
+
+\textbf{Screenshots.} Concurrent work on mobile GUI agents masks sensitive screen regions on the device before upload: PriMobiBench \citep{cen2026primobibench}, CAPED \citep{shen2026caped}, PrivacyGuard \citep{yuan2026privacyguard} and GUIGuard-Bench \citep{wang2026guiguard}. They target personal information on phones and report a trade-off between masking and task success. We target credentials on desktop browser agents, reuse the text guard through on-device text recognition, and find no loss in correct answers in our tests.
+
+\section{Availability}
+
+\begin{itemize}
+\item Research code, plans, locks and results:\\ \url{https://github.com/nathanvonhatten/agent-EDSL-research}
+\item Model and guard: \url{https://github.com/nathanvonhatten/EDSL-model}
+\item Installable tool: \url{https://github.com/nathanvonhatten/redactd}
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

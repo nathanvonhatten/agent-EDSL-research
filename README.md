@@ -1,5 +1,7 @@
 # Secrets in the Tool Output: Measuring and Stopping Credential Leaks from Coding and Browser Agents
 
+**Nathan von Hatten** · [github.com/nathanvonhatten](https://github.com/nathanvonhatten) · [LinkedIn](https://www.linkedin.com/in/nathan-von-hatten-a4b578141/) · December 2026 · [PDF](paper/paper.pdf)
+
 This repository holds the research behind [redactd](https://github.com/nathanvonhatten/redactd), a local guard that keeps secrets out of what agents send to their model provider. This page is the paper. The stage-by-stage record of all twelve evaluations, with commands to reproduce them, is in [docs/full-record.md](docs/full-record.md).
 
 ## Abstract

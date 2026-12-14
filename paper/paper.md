@@ -1,6 +1,8 @@
 # Secrets in the Tool Output: Measuring and Stopping Credential Leaks from Coding and Browser Agents
 
-**Draft 2, 2026-12-14.** [Author name to add.]
+**Nathan von Hatten** · [github.com/nathanvonhatten](https://github.com/nathanvonhatten) · [LinkedIn](https://www.linkedin.com/in/nathan-von-hatten-a4b578141/)
+
+December 2026
 
 ## Abstract
 
