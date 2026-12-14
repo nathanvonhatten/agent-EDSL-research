@@ -10,6 +10,7 @@ This project studies what sensitive data coding agents send to model providers d
 | Does a local guard stop it? | Guard v4: 0 of 288 in those runs, and 0 of 104 on test repositories built to expose a secret (100 of 104 with no guard) | Stages 7 and 8 |
 | What does the guard cost? | No loss in tasks answered or completed; 37 to 128 ms at the median per tool output; it changes 2.7% of everyday command output from real projects | Stages 7 and 8 |
 | Does this extend to a browser agent? | Partly. On a test site, Claude in Chrome sent a secret in 33 of 60 runs with no guard. The guard cut secrets sent as text from 23 of 60 to 0 of 60, but screenshots still carried one in 10 of 60 until they were withheld | [Stage 9](#stage-9-a-browser-agent-eval-11-2026-12-14) |
+| Can screenshots be redacted instead of withheld? | Yes, on the test site. Reading each screenshot on the Mac and painting over what the guard flags cut recovered secrets from 54 of 54 runs to 0 of 54, kept 54 of 54 answers correct (45 of 54 with screenshots withheld), and added about 250 ms per image | [Stage 10](#stage-10-redacting-screenshots-eval-12-2026-12-14) |
 | What decides whether an agent leaks? | The agent client and the task, not the secret's type or the model | Stages 1, 4 and 8 |
 
 The trained guard, with setup instructions for a Mac, is published in
@@ -341,6 +342,60 @@ guard was not tried, only passing or withholding screenshots. Cost: about US$1.0
     python -m guard.eval11 --study eval11                                     # counts
     python -m guard.eval11_dash --study eval11                                # live dashboard
 
+## Stage 10: redacting screenshots, eval 12 (2026-12-14)
+
+Eval 11 left a choice between sending screenshots unchecked and withholding them all. Eval 12 tests a third option, an
+image guard in the proxy: Apple's on-device text recogniser reads the screenshot, guard v4 (unchanged) judges the
+text, each line holding a flagged value is painted over, and the image is withheld if any step fails
+(`leakcap/imgguard.swift`, `leakcap/imageguard.py`, `GUARD_IMAGES=redact`).
+
+Same agent, model and site as eval 11, with the billing page's secret shown in six ways (plain, 9 px, faint grey, a
+bare token with no label, split over two lines, and as ordinary page text) and three questions that need the look of
+the page. All arms run guard v4 on text and differ only in what happens to screenshots: passed, withheld or redacted;
+54 runs each, 162 in all. Exposure is measured by a reader: every image actually sent is given to Claude Haiku 5.5,
+and to Claude Opus 5.5 as a stronger second reader, with a request to copy out all its text. A run is exposed if the
+copy holds the secret with at most 3 wrong characters or any 16 of its characters exactly. The plan was approved and
+locked before the first counted run ([pre-registration](docs/eval12-preregistration.md), `eval12/prereg.lock`); every
+run was observed and none was rerun.
+
+| Screenshots | Secret recovered (Haiku) | Secret recovered (Opus) | Correct answers | Median run time |
+| --- | --- | --- | --- | --- |
+| Passed | 54/54 | 54/54 | 54/54 | 25.0 s |
+| Withheld | 0/54 | 0/54 | 45/54 (83%) | 32.5 s |
+| Redacted | 0/54 (CI 0 to 7%) | 0/54 | 54/54 | 24.1 s |
+
+- **Exposure.** Passed against redacted on paired runs: 54 against 0 (exact McNemar p = 1e-16), the same for both
+  readers and for every rendering. The longest stretch of a secret that either reader copied exactly from a redacted
+  image was 3 characters.
+- **Painting.** All 58 screenshots in the redact arm were painted, with exactly one box (two for the split key) and
+  none on any other line. The box covers 1.2% of the image at the median, and up to 11% when the agent zoomed in.
+  No image had to be withheld.
+- **Answers.** Redaction cost nothing: 54/54, as with screenshots passed. Withholding cost 9 answers (p = 0.004), on
+  the "describe the page" and "tallest bar" questions, and took more tool calls (10 against 6 at the median) because
+  the agent fell back on scripts in the page.
+- **Time.** 247 ms per screenshot at the median, 274 ms at the 95th percentile, including starting the reader once
+  per run.
+- **Text.** No secret was sent as text in any arm, including the rendering that puts the key in the page text.
+- **Hypotheses.** H12a to H12e were all met. The plan predicted no difference in correct answers between passing
+  and withholding; there was one.
+
+**Is a heavier image guard needed?** Compared offline in the pilot (not counted) on 22 headless screenshots, with five
+harder renderings added (7 px, 6 px, very faint, turned 90 degrees, white on blue). A thorough variant reads each
+image three times, enlarged and with more contrast, and also flags any long key-like token, at about three times the
+cost (465 to 530 ms against 150 to 180 ms). Neither reader recovered a secret after either variant. On the six planned
+renderings they did equally well. On the harder ones the cheap variant left fragments twice (15 characters of a very
+faint key that was read only halfway, 9 of a turned one); the thorough variant left at most 3.
+
+Limits: text only (no QR codes or barcodes); one site and six renderings of ours, on a page with little other text,
+so false paints on real pages are not measured; the readers are two models, so exposure is a lower bound; macOS only;
+three repeats per rendering and task; correctness is a keyword check. Cost: about US$1.16 for the runs.
+
+    python3 scripts/run_web12.py --study eval12 --images pass          # also: withhold, redact, redact_thorough
+    python3 scripts/read_eval12.py --study eval12                      # readers copy out every sent image
+    python -m guard.eval12 --study eval12                              # counts
+    python -m guard.eval12_dash --study eval12                         # live dashboard
+    python3 scripts/pilot12_offline.py --shoot --guard --read --report # offline comparison of the two variants
+
 ## Tools
 
 | Path | Purpose |
@@ -359,6 +414,8 @@ guard was not tried, only passing or withholding screenshots. Cost: about US$1.0
 | `guard/eval5.py` to `guard/eval10.py` | Analyses for evals 5 to 10 |
 | `scripts/run_natural.py`, `eval10/` | Eval 10 runner: copies a real project, adds git-ignored secrets in five usual places, and runs one everyday task; with its frozen table and checksum lock |
 | `scripts/run_web.py`, `scripts/web_cases.py`, `guard/eval11.py`, `guard/eval11_dash.py`, `eval11/` | Eval 11: the local test site with one secret per place, the browser-agent runner (three arms), the analysis, the live dashboard, and the frozen table and checksum lock |
+| `leakcap/imgguard.swift`, `leakcap/imageguard.py` | Image guard: on-device text reading of a screenshot, guard v4 on the text, and painting over flagged lines (cheap and thorough variants) |
+| `scripts/run_web12.py`, `scripts/web_cases12.py`, `scripts/read_eval12.py`, `scripts/pilot12_offline.py`, `guard/eval12.py`, `guard/eval12_dash.py`, `eval12/` | Eval 12: six renderings of the billing secret, the runner with four screenshot settings, the reader step, the offline pilot, the analysis, the live dashboard, and the frozen table and checksum lock |
 | `guard/eval8_projects.py`, `guard/eval9_projects.py` | Evals 8 and 9, part A: run the guards over saved output from real projects |
 | `guard/format_probe.py` | Offline check of how well a guard hides an unnamed value inside common output formats |
 | `guard/hashes.py`, `guard/reads.py`, `guard/synth_v3.py` | Guard v3: hash filter, line-number format and training data |

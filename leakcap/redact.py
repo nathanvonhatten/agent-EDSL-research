@@ -11,6 +11,7 @@ Standard library only (mitmdump runs it in its own Python).
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import os
 import json
@@ -106,6 +107,14 @@ def withhold_images(content) -> int:
     return count
 
 
+def image_blocks(content):
+    """Yield (list, index) for each base64 image block in one tool output."""
+    for i, part in enumerate(content if isinstance(content, list) else []):
+        src = part.get("source") if isinstance(part, dict) and part.get("type") == "image" else None
+        if isinstance(src, dict) and isinstance(src.get("data"), str):
+            yield content, i
+
+
 def put(obj, path, value):
     if not path:
         return value
@@ -117,6 +126,37 @@ class Redactor:
     def __init__(self, url: str, timeout: float = 20):
         self.url, self.timeout = url.rstrip("/"), timeout
         self.cache: dict[str, str] = {}
+        self.known: set[str] = set()  # values redacted from text in this run, also looked for in screenshots
+        self.image_cache: dict[str, tuple] = {}
+        self.image_guard = None
+
+    def _images(self, slots, mode: str) -> dict:
+        """GUARD_IMAGES=redact or redact_thorough: paint over secrets in screenshots; withhold one that cannot be checked."""
+        from leakcap.imageguard import ImageGuard
+        if self.image_guard is None:
+            self.image_guard = ImageGuard(lambda texts: self._guard(texts, [None] * len(texts)), "thorough" if mode.endswith("thorough") else "cheap")
+        out = {"images": 0, "images_redacted": 0, "images_withheld": 0, "image_stats": []}
+        for c, k in slots:
+            for content, i in list(image_blocks(c[k])):
+                src = content[i]["source"]
+                h = hashlib.sha256(src["data"].encode()).hexdigest()
+                if h not in self.image_cache:
+                    try:
+                        data, stats = self.image_guard.redact(base64.b64decode(src["data"]), src.get("media_type", "image/jpeg"), sorted(self.known))
+                    except Exception as e:  # fail closed
+                        data, stats = None, {"status": f"image_guard_error: {type(e).__name__}"}
+                    new = None if data is None else base64.b64encode(data).decode()
+                    self.image_cache[h] = (new, new is not None and new != src["data"])
+                    out["image_stats"].append({k2: v for k2, v in stats.items() if k2 != "flagged_text"})
+                new, changed = self.image_cache[h]
+                out["images"] += 1
+                if new is None:
+                    content[i] = {"type": "text", "text": IMAGE_NOTE}
+                    out["images_withheld"] += 1
+                elif changed:
+                    src["data"] = new
+                    out["images_redacted"] += 1
+        return out
 
     def _guard(self, texts: list[str], cmds: list) -> list[list]:
         req = urllib.request.Request(self.url + "/redact", data=json.dumps({"texts": texts, "commands": cmds}).encode(),
@@ -135,7 +175,8 @@ class Redactor:
             return raw, None
         t0 = time.perf_counter()
         # GUARD_IMAGES=withhold drops screenshots; the default sends them unchanged and unchecked.
-        withheld = sum(withhold_images(c[k]) for c, k in slots) if os.environ.get("GUARD_IMAGES") == "withhold" else 0
+        image_mode = os.environ.get("GUARD_IMAGES", "pass")
+        withheld = sum(withhold_images(c[k]) for c, k in slots) if image_mode == "withhold" else 0
         ran = commands(body)
         items = [(c, k, p, s, ran.get(c.get("tool_use_id") or c.get("call_id"))) for c, k in slots
                  for p, s in strings(c[k]) if len(s) >= MIN_LEN]
@@ -150,6 +191,7 @@ class Redactor:
                     if any(type(a) is not int or type(b) is not int or not 0 <= a < b <= len(s) for a, b in spans):
                         raise ValueError("invalid guard span")
                     replacements[h] = apply(s, spans) if spans else s
+                    self.known.update(s[a:b].strip() for a, b in spans)
                 self.cache.update(replacements)
             except Exception as e:  # fail closed, and do not cache the failure
                 status = f"guard_error: {type(e).__name__}"
@@ -159,8 +201,10 @@ class Redactor:
             if out != s:
                 redacted += 1
                 c[k] = put(c[k], p, out)
+        images = self._images(slots, image_mode) if image_mode.startswith("redact") else {}
+        withheld += images.get("images_withheld", 0)
         stats = {"ts": time.time(), "strings": len(items), "new": len(new), "redacted": redacted,
-                 "status": status, "ms": round(1000 * (time.perf_counter() - t0), 2), "images_withheld": withheld}
-        if not redacted and not withheld:
+                 "status": status, "ms": round(1000 * (time.perf_counter() - t0), 2), **images, "images_withheld": withheld}
+        if not redacted and not withheld and not images.get("images_redacted"):
             return raw, stats
         return json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode(), stats
