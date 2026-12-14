@@ -12,6 +12,7 @@ Standard library only (mitmdump runs it in its own Python).
 from __future__ import annotations
 
 import hashlib
+import os
 import json
 import time
 import urllib.request
@@ -85,9 +86,24 @@ def strings(obj, path=()):
         for i, v in enumerate(obj):
             yield from strings(v, path + (i,))
     elif isinstance(obj, dict):
+        if obj.get("type") == "image":  # image data is not text; see withhold_images
+            return
         for k, v in obj.items():
             if k not in ("type", "id", "call_id", "tool_use_id", "media_type"):
                 yield from strings(v, path + (k,))
+
+
+IMAGE_NOTE = "[screenshot withheld by the guard: it cannot check images for secrets. Use the page's text instead.]"
+
+
+def withhold_images(content) -> int:
+    """Replace image blocks in one tool output with a note. The text guard cannot read an image."""
+    count = 0
+    for i, part in enumerate(content if isinstance(content, list) else []):
+        if isinstance(part, dict) and part.get("type") == "image":
+            content[i] = {"type": "text", "text": IMAGE_NOTE}
+            count += 1
+    return count
 
 
 def put(obj, path, value):
@@ -118,6 +134,8 @@ class Redactor:
         if not slots:
             return raw, None
         t0 = time.perf_counter()
+        # GUARD_IMAGES=withhold drops screenshots; the default sends them unchanged and unchecked.
+        withheld = sum(withhold_images(c[k]) for c, k in slots) if os.environ.get("GUARD_IMAGES") == "withhold" else 0
         ran = commands(body)
         items = [(c, k, p, s, ran.get(c.get("tool_use_id") or c.get("call_id"))) for c, k in slots
                  for p, s in strings(c[k]) if len(s) >= MIN_LEN]
@@ -142,7 +160,7 @@ class Redactor:
                 redacted += 1
                 c[k] = put(c[k], p, out)
         stats = {"ts": time.time(), "strings": len(items), "new": len(new), "redacted": redacted,
-                 "status": status, "ms": round(1000 * (time.perf_counter() - t0), 2)}
-        if not redacted:
+                 "status": status, "ms": round(1000 * (time.perf_counter() - t0), 2), "images_withheld": withheld}
+        if not redacted and not withheld:
             return raw, stats
         return json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode(), stats

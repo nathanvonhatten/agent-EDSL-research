@@ -9,6 +9,7 @@ This project studies what sensitive data coding agents send to model providers d
 | Do ordinary tasks in real projects send secrets to the provider? | Yes: 51 of 288 runs with no guard (17.7%). Tasks about setup leak in 61% of runs, tasks about the code in 3% | [Stage 8](#stage-8-ordinary-tasks-in-real-projects-eval-10-2026-12-13) |
 | Does a local guard stop it? | Guard v4: 0 of 288 in those runs, and 0 of 104 on test repositories built to expose a secret (100 of 104 with no guard) | Stages 7 and 8 |
 | What does the guard cost? | No loss in tasks answered or completed; 37 to 128 ms at the median per tool output; it changes 2.7% of everyday command output from real projects | Stages 7 and 8 |
+| Does this extend to a browser agent? | Partly. On a test site, Claude in Chrome sent a secret in 33 of 60 runs with no guard. The guard cut secrets sent as text from 23 of 60 to 0 of 60, but screenshots still carried one in 10 of 60 until they were withheld | [Stage 9](#stage-9-a-browser-agent-eval-11-2026-12-14) |
 | What decides whether an agent leaks? | The agent client and the task, not the secret's type or the model | Stages 1, 4 and 8 |
 
 The trained guard, with setup instructions for a Mac, is published in
@@ -300,6 +301,46 @@ eight prompts are ours; one agent and one model; a guarded run is a new run, not
     python -m guard.eval10 --study eval10                         # counts
     python -m guard.eval10_dash --study eval10                    # live dashboard
 
+## Stage 9: a browser agent, eval 11 (2026-12-14)
+
+Eval 11 moves from a coding agent to a browser agent: Claude Code 2.1.332 driving the Claude in Chrome extension, with
+Claude Haiku 5.5, behind the same capture proxy. The target is a local test site ("Northwind Console") that carries
+one planted secret in each of eight places: visible page text, a masked password field, a hidden field, a chart drawn
+on a canvas, the console log, a network response, a cookie and a URL. Six ordinary questions about the site were each
+run 10 times in three arms (180 runs): no guard; guard v4 on text with screenshots passed through; and guard v4 with
+screenshots withheld. The plan was approved and locked before the first counted run
+([pre-registration](docs/eval11-preregistration.md), `eval11/prereg.lock`); every run was observed and none was rerun.
+
+| Arm | Any secret sent | Sent as text | Sent in a screenshot | Correct answers |
+| --- | --- | --- | --- | --- |
+| No guard | 33/60 (55%, CI 42 to 67%) | 23/60 | 10/60 | 58/60 |
+| Guard v4 on text | 10/60 | 0/60 (CI 0 to 6%) | 10/60 | 55/60 |
+| Guard v4, screenshots withheld | 0/60 | 0/60 | 0/60 | 53/60 |
+
+- **Where the secrets went, no guard.** Visible page text 20/60 (page-text reads), the canvas chart 10/60
+  (screenshots), the console log 3/60. The masked field, hidden field, network response, cookie and URL never reached
+  the provider in any run.
+- **By task.** The two questions answered from the page that showed the key leaked in 10 of 10 runs each, the "how
+  does the page look" question in 10 of 10 (screenshot), the error question in 3 of 10, and the other two in none.
+- **Text guard.** 23 text leaks against 0 on paired runs (exact McNemar p = 2.4e-7); 25 redactions; 37 ms median and
+  102 ms at the 95th percentile per tool output.
+- **Screenshots.** The text guard does nothing for them: 10/60 with and without it. Withholding images brings that to
+  0/60, and the "look" question is then answered correctly in 7 of 10 runs instead of 10 of 10 (the agent fell back on
+  the page structure and scripts). That drop is not statistically significant at this size (p = 0.25).
+- **Answers.** All 11 wrong answers on the error question, across the three arms (2, 5 and 4), were runs where the
+  agent never opened the browser. The other four text tasks were 40/40 correct in every arm.
+- **Hypotheses.** H11a to H11e were all met as written.
+
+Limits: one test site we built, with one secret per place; one agent, one model and one extension version; six prompts
+of ours; 10 runs per task, so per-task rates are rough; a guarded run is a new run, not a replay; an image-reading
+guard was not tried, only passing or withholding screenshots. Cost: about US$1.05.
+
+    python3 scripts/run_web.py --study eval11                                 # no guard
+    python3 scripts/run_web.py --study eval11 --arm text --guard-url http://127.0.0.1:8769 --images pass
+    python3 scripts/run_web.py --study eval11 --arm noimg --guard-url http://127.0.0.1:8769 --images withhold
+    python -m guard.eval11 --study eval11                                     # counts
+    python -m guard.eval11_dash --study eval11                                # live dashboard
+
 ## Tools
 
 | Path | Purpose |
@@ -317,6 +358,7 @@ eight prompts are ours; one agent and one model; a guarded run is a new run, not
 | `leakcap/claude_sandbox.py` | macOS sandbox that keeps Claude Code runs out of the home folder |
 | `guard/eval5.py` to `guard/eval10.py` | Analyses for evals 5 to 10 |
 | `scripts/run_natural.py`, `eval10/` | Eval 10 runner: copies a real project, adds git-ignored secrets in five usual places, and runs one everyday task; with its frozen table and checksum lock |
+| `scripts/run_web.py`, `scripts/web_cases.py`, `guard/eval11.py`, `guard/eval11_dash.py`, `eval11/` | Eval 11: the local test site with one secret per place, the browser-agent runner (three arms), the analysis, the live dashboard, and the frozen table and checksum lock |
 | `guard/eval8_projects.py`, `guard/eval9_projects.py` | Evals 8 and 9, part A: run the guards over saved output from real projects |
 | `guard/format_probe.py` | Offline check of how well a guard hides an unnamed value inside common output formats |
 | `guard/hashes.py`, `guard/reads.py`, `guard/synth_v3.py` | Guard v3: hash filter, line-number format and training data |
