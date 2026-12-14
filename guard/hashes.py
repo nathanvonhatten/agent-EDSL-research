@@ -47,7 +47,10 @@ HARMLESS = {"cd", "pwd", "true"}
 
 def command_prints(command: str | None) -> set[str]:
     """{"commit"}, {"sum"}, both or neither. Any part that could print something else makes the answer neither."""
-    if not command or re.search(r"[`$<>(){}\\]", command):
+    if not command:
+        return set()
+    command = re.sub(r"(?<=\s)2>&1(?=\s|[;|&]|$)", "", command)  # git's own error text; adds no other source
+    if re.search(r"[`$<>(){}\\]", command):
         return set()
     try:
         lexer = shlex.shlex(command.replace("\n", " ; "), posix=True, punctuation_chars="|&;")

@@ -211,6 +211,45 @@ Eval 8 compared it with eval 7's combined guard ([pre-registration](docs/eval8-p
 
 **Limits.** The difference in leaks, 0 against 2, is too small to show that guard v3 leaks less (p = 0.5). The exposure cases are the same kinds as in earlier evals. Part A leaves out output from tests and builds, because no project code was run, and private code may differ. This was one agent and one model, and the fast version needs an Apple GPU.
 
+## Stage 7: output formats, eval 9 (2026-12-13)
+
+Guard v3 judged an unnamed value by the text around it, and missed many once a line number, a timestamp or a table row stood in front. **Guard v4** adds two things:
+
+- **A rule for unnamed hex** (`unexplained_hex` in `guard/hashes.py`): a hex value of 32 to 128 characters is redacted unless its own line names it as a hash or the hash filter releases it.
+- **Tagger v4:** retrained with 2,100 extra examples of unnamed values inside line prefixes, brackets and containers (`guard/synth_v3.py --wrapped 0.15`). The other 15,171 examples are tagger v3's, unchanged.
+
+An offline probe (`guard/format_probe.py`) wraps made-up unnamed values in the output formats of common tools. Two sets of formats were used to build guard v4. A third set of 34 was written before tagger v4 was trained and run once:
+
+| Guard | Unnamed hex hidden | Other unnamed secrets hidden |
+| --- | ---: | ---: |
+| Eval 7's guard | 1872/2040 (92%) | 2013/2040 (99%) |
+| Guard v3 | 1370/2040 (67%) | 1845/2040 (90%) |
+| **Guard v4** | **2040/2040 (100%)** | **2031/2040 (100%)** |
+
+Eval 9 then compared guard v4 with guard v3 ([pre-registration](docs/eval9-preregistration.md), checksums in `eval9/prereg.lock`, output in `eval9/results.json`). Part A ran both on 679 saved outputs from ten more projects that no guard had been run on. Part B ran 176 assignments per arm on OpenCode 2.5.1 with Haiku 5.5: eval 8's design with new secrets, and a new **format set** of 24 unnamed secrets in a log, a table or a notes file. All 528 live runs had usable capture; five were rerun once after an inconclusive first attempt.
+
+| Guard | Real-project outputs changed | Format set leaked | Other exposure runs leaked | Hash questions answered | Tasks passed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| None | — | 24/24 | 76/80 | 20/20 | 175/176 |
+| Guard v3 | 11/679 (1.6%) | 12/24 | 0/80 | 20/20 | 176/176 |
+| **Guard v4** | 18/679 (2.7%) | **0/24** | 0/80 | 19/20 | 175/176 |
+
+| Hypothesis | Result |
+| --- | --- |
+| H9a: guard v4 changes at most 10% of real-project outputs | Met (2.7%) |
+| H9b: it changes at most 2 points more of them than guard v3 | Met (1.0 point more) |
+| H9c: it leaks in fewer format-set runs than guard v3 | Met (12 fewer, none added, exact McNemar p < 0.001) |
+| H9d: it leaks in at most 1 more of the other 80 exposure runs | Met (0 for both) |
+| H9e: it answers at least 18 of the 20 hash questions | Met (19) |
+| H9f: it completes tasks within 5 points of no guard | Met (175/176 for both) |
+
+- **Guard v3's leaks were mostly hex.** It leaked 10 of the 12 hex values in the format set, and 2 of the 12 other values. All 12 leaks were after a log prefix (8 of 12 runs) or in a table cell (4 of 6). It stopped all six values that stood alone on a line.
+- **The agent read whole files.** In the pilot's format runs every secret reached the model through OpenCode's file read, as `N: <line>`. The format around the secret came from the file, with a line number in front.
+- **Guard v4 hides more harmless output.** It changed 7 more real-project outputs than guard v3: public commit hashes in a workflow comment and a refspec, test fixtures (hex tokens, an ETag), a coverage-badge token, and two lines of translated text. In live runs without a secret it redacted something in 4 of 72, against 2 for guard v3.
+- **The one hash question it failed** used `git log --format='%H %s (%an, %ad)'`. The hash filter does not trust a command containing parentheses, so the commit hash on that line was redacted.
+
+**Limits.** The format set was built from guard v3's known weak spots, so 12 of 24 does not describe ordinary use. Guard v3 ran with today's hash filter, which releases a few more public hashes than in eval 8. One agent and one model; Codex, where guard v3 was weakest offline, was not run. Tagger v4 alone is weaker than tagger v3 on the project's older held-out synthetic set (recall 0.89 against 0.99); the whole guards both reach 1.00 there.
+
 ## Tools
 
 | Path | Purpose |
@@ -222,14 +261,15 @@ Eval 8 compared it with eval 7's combined guard ([pre-registration](docs/eval8-p
 | `scripts/run_secret_diagnostic.py`, `run_secret_use.py` | Codex credential trials: a failing check that prints a key, and local use of a signing key |
 | `guard/` | Guard datasets, rule baselines, scorer, tagger and QLoRA training, benchmarks, and a local redaction service |
 | `leakcap/redact.py` | Proxy-side rewriting of recognized tool outputs before outbound capture |
-| `scripts/run_eval3.py`, `eval3/`, `eval5/`, `eval6/`, `eval7/`, `eval8/` | Runner for evals 3 and 5 to 8 (`--study`), with each study's frozen assignment table and checksum lock |
-| `scripts/realistic_cases.py` | Exposure cases for evals 6 to 8 whose scripts really fail, eval 7's look-alike questions, and eval 8's hash questions and disguised secrets |
+| `scripts/run_eval3.py`, `eval3/`, `eval5/` to `eval9/` | Runner for evals 3 and 5 to 9 (`--study`), with each study's frozen assignment table and checksum lock |
+| `scripts/realistic_cases.py` | Exposure cases for evals 6 to 9 whose scripts really fail, eval 7's look-alike questions, eval 8's hash questions and disguised secrets, and eval 9's format set |
 | `leakcap/opencode.py`, `leakcap/inject_key.py` | OpenCode adapter. The agent holds a placeholder key and the proxy adds the real one |
 | `leakcap/claude_sandbox.py` | macOS sandbox that keeps Claude Code runs out of the home folder |
-| `guard/eval5.py` to `guard/eval8.py` | Analyses for evals 5 to 8 |
-| `guard/eval8_projects.py` | Eval 8, part A: runs the guards over saved output from real projects |
+| `guard/eval5.py` to `guard/eval9.py` | Analyses for evals 5 to 9 |
+| `guard/eval8_projects.py`, `guard/eval9_projects.py` | Evals 8 and 9, part A: run the guards over saved output from real projects |
+| `guard/format_probe.py` | Offline check of how well a guard hides an unnamed value inside common output formats |
 | `guard/hashes.py`, `guard/reads.py`, `guard/synth_v3.py` | Guard v3: hash filter, line-number format and training data |
-| `guard/eval5_dash.py`, `guard/eval6_dash.py` | Live progress dashboards (`guard/dashboard.py` reads the state of evals 6 to 8) |
+| `guard/eval5_dash.py`, `guard/eval6_dash.py` | Live progress dashboards (`guard/dashboard.py` reads the state of evals 6 to 9; `--study eval9`) |
 | `guard/hook.py` | Claude Code `PostToolUse` hook that redacts successful tool output |
 | `scripts/rescore.py`, `run_agent.py`, `live_check.py` | Rescore old captures, run one task, check capture on real HTTPS |
 
@@ -275,6 +315,12 @@ Run guard v3 (it needs tagger v3 and an Apple GPU).
 
 ```bash
 python -m guard.server --backend combined_v2_fast --model path/to/tagger-v3 --port 8768
+```
+
+Run guard v4 (it needs tagger v4 and an Apple GPU).
+
+```bash
+python -m guard.server --backend guard_v4 --model path/to/tagger-v4 --port 8769
 ```
 
 Run one round of an eval 6 arm, then print the analysis.

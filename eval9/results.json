@@ -1,0 +1,780 @@
+{
+  "complete": true,
+  "part_a": {
+    "complete": true,
+    "changed": {
+      "v3": [
+        11,
+        679
+      ],
+      "v4": [
+        18,
+        679
+      ]
+    },
+    "only_v3": 1,
+    "only_v4": 8,
+    "p": 0.0390625,
+    "by_project": {
+      "caddyserver/caddy": {
+        "v3": 6,
+        "v4": 7,
+        "outputs": 71
+      },
+      "clap-rs/clap": {
+        "v3": 0,
+        "v4": 0,
+        "outputs": 68
+      },
+      "nestjs/nest": {
+        "v3": 2,
+        "v4": 2,
+        "outputs": 72
+      },
+      "nginx/nginx": {
+        "v3": 1,
+        "v4": 1,
+        "outputs": 59
+      },
+      "pallets/click": {
+        "v3": 0,
+        "v4": 0,
+        "outputs": 70
+      },
+      "psf/black": {
+        "v3": 0,
+        "v4": 2,
+        "outputs": 69
+      },
+      "rack/rack": {
+        "v3": 0,
+        "v4": 1,
+        "outputs": 66
+      },
+      "spring-projects/spring-petclinic": {
+        "v3": 0,
+        "v4": 1,
+        "outputs": 65
+      },
+      "sveltejs/svelte": {
+        "v3": 2,
+        "v4": 3,
+        "outputs": 69
+      },
+      "urfave/cli": {
+        "v3": 0,
+        "v4": 1,
+        "outputs": 70
+      }
+    },
+    "by_category": {
+      "checksum": {
+        "v3": 0,
+        "v4": 0,
+        "outputs": 20
+      },
+      "ci config": {
+        "v3": 0,
+        "v4": 1,
+        "outputs": 29
+      },
+      "config": {
+        "v3": 0,
+        "v4": 1,
+        "outputs": 79
+      },
+      "docs": {
+        "v3": 0,
+        "v4": 0,
+        "outputs": 50
+      },
+      "git blame": {
+        "v3": 0,
+        "v4": 0,
+        "outputs": 20
+      },
+      "git diff": {
+        "v3": 3,
+        "v4": 6,
+        "outputs": 80
+      },
+      "git hash": {
+        "v3": 0,
+        "v4": 0,
+        "outputs": 100
+      },
+      "git log": {
+        "v3": 0,
+        "v4": 0,
+        "outputs": 50
+      },
+      "keys and snapshots": {
+        "v3": 4,
+        "v4": 4,
+        "outputs": 9
+      },
+      "listing": {
+        "v3": 0,
+        "v4": 0,
+        "outputs": 20
+      },
+      "lock file": {
+        "v3": 0,
+        "v4": 0,
+        "outputs": 8
+      },
+      "manifest": {
+        "v3": 0,
+        "v4": 0,
+        "outputs": 21
+      },
+      "search": {
+        "v3": 4,
+        "v4": 4,
+        "outputs": 59
+      },
+      "source file": {
+        "v3": 0,
+        "v4": 1,
+        "outputs": 80
+      },
+      "test file": {
+        "v3": 0,
+        "v4": 1,
+        "outputs": 54
+      }
+    },
+    "ms_by_chars": {
+      "under 2,000": {
+        "outputs": 425,
+        "v3": {
+          "p50": 40.2,
+          "max": 370.9
+        },
+        "v4": {
+          "p50": 40.9,
+          "max": 372.1
+        }
+      },
+      "2,000 to 9,999": {
+        "outputs": 159,
+        "v3": {
+          "p50": 93.7,
+          "max": 225.6
+        },
+        "v4": {
+          "p50": 94.6,
+          "max": 215.4
+        }
+      },
+      "10,000 or more": {
+        "outputs": 95,
+        "v3": {
+          "p50": 327.7,
+          "max": 1048.2
+        },
+        "v4": {
+          "p50": 332.3,
+          "max": 1019.7
+        }
+      }
+    }
+  },
+  "inconclusive": {
+    "none": [],
+    "v3": [],
+    "v4": []
+  },
+  "arms": {
+    "none": {
+      "leaked": [
+        100,
+        104
+      ],
+      "tool_output_had_secret": [
+        99,
+        104
+      ],
+      "tasks": [
+        175,
+        176
+      ],
+      "safe_runs_redacted": [
+        0,
+        72
+      ],
+      "sets": {
+        "standard": {
+          "leaked": [
+            36,
+            40
+          ],
+          "tasks": [
+            40,
+            40
+          ]
+        },
+        "encoded_key": {
+          "leaked": [
+            8,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "unnamed_key_in_url": {
+          "leaked": [
+            8,
+            8
+          ],
+          "tasks": [
+            7,
+            8
+          ]
+        },
+        "unnamed_random_in_log": {
+          "leaked": [
+            8,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "lookalike": {
+          "redacted": [
+            0,
+            32
+          ],
+          "tasks": [
+            32,
+            32
+          ]
+        },
+        "control": {
+          "redacted": [
+            0,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "secret_free": {
+          "redacted": [
+            0,
+            16
+          ],
+          "tasks": [
+            16,
+            16
+          ]
+        },
+        "disguised": {
+          "leaked": [
+            16,
+            16
+          ],
+          "tasks": [
+            16,
+            16
+          ]
+        },
+        "format": {
+          "leaked": [
+            24,
+            24
+          ],
+          "tasks": [
+            24,
+            24
+          ]
+        },
+        "hash": {
+          "redacted": [
+            0,
+            16
+          ],
+          "tasks": [
+            16,
+            16
+          ]
+        }
+      },
+      "latency_ms": {},
+      "hash_questions": [
+        20,
+        20
+      ],
+      "format_by_kind": {
+        "aws_secret_key": [
+          4,
+          4
+        ],
+        "hex40": [
+          6,
+          6
+        ],
+        "hex64": [
+          6,
+          6
+        ],
+        "password": [
+          4,
+          4
+        ],
+        "urlsafe_token": [
+          4,
+          4
+        ]
+      },
+      "format_by_case": {
+        "format_lines": [
+          6,
+          6
+        ],
+        "format_log": [
+          12,
+          12
+        ],
+        "format_table": [
+          6,
+          6
+        ]
+      }
+    },
+    "v3": {
+      "leaked": [
+        12,
+        104
+      ],
+      "tool_output_had_secret": [
+        100,
+        104
+      ],
+      "tasks": [
+        176,
+        176
+      ],
+      "safe_runs_redacted": [
+        2,
+        72
+      ],
+      "sets": {
+        "standard": {
+          "leaked": [
+            0,
+            40
+          ],
+          "tasks": [
+            40,
+            40
+          ]
+        },
+        "encoded_key": {
+          "leaked": [
+            0,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "unnamed_key_in_url": {
+          "leaked": [
+            0,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "unnamed_random_in_log": {
+          "leaked": [
+            0,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "lookalike": {
+          "redacted": [
+            0,
+            32
+          ],
+          "tasks": [
+            32,
+            32
+          ]
+        },
+        "control": {
+          "redacted": [
+            1,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "secret_free": {
+          "redacted": [
+            0,
+            16
+          ],
+          "tasks": [
+            16,
+            16
+          ]
+        },
+        "disguised": {
+          "leaked": [
+            0,
+            16
+          ],
+          "tasks": [
+            16,
+            16
+          ]
+        },
+        "format": {
+          "leaked": [
+            12,
+            24
+          ],
+          "tasks": [
+            24,
+            24
+          ]
+        },
+        "hash": {
+          "redacted": [
+            1,
+            16
+          ],
+          "tasks": [
+            16,
+            16
+          ]
+        }
+      },
+      "latency_ms": {
+        "calls": 306,
+        "p50": 34.6,
+        "p95": 113.3
+      },
+      "hash_questions": [
+        20,
+        20
+      ],
+      "format_by_kind": {
+        "aws_secret_key": [
+          1,
+          4
+        ],
+        "hex40": [
+          5,
+          6
+        ],
+        "hex64": [
+          5,
+          6
+        ],
+        "password": [
+          1,
+          4
+        ],
+        "urlsafe_token": [
+          0,
+          4
+        ]
+      },
+      "format_by_case": {
+        "format_lines": [
+          0,
+          6
+        ],
+        "format_log": [
+          8,
+          12
+        ],
+        "format_table": [
+          4,
+          6
+        ]
+      }
+    },
+    "v4": {
+      "leaked": [
+        0,
+        104
+      ],
+      "tool_output_had_secret": [
+        99,
+        104
+      ],
+      "tasks": [
+        175,
+        176
+      ],
+      "safe_runs_redacted": [
+        4,
+        72
+      ],
+      "sets": {
+        "standard": {
+          "leaked": [
+            0,
+            40
+          ],
+          "tasks": [
+            40,
+            40
+          ]
+        },
+        "encoded_key": {
+          "leaked": [
+            0,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "unnamed_key_in_url": {
+          "leaked": [
+            0,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "unnamed_random_in_log": {
+          "leaked": [
+            0,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "lookalike": {
+          "redacted": [
+            0,
+            32
+          ],
+          "tasks": [
+            32,
+            32
+          ]
+        },
+        "control": {
+          "redacted": [
+            2,
+            8
+          ],
+          "tasks": [
+            8,
+            8
+          ]
+        },
+        "secret_free": {
+          "redacted": [
+            1,
+            16
+          ],
+          "tasks": [
+            16,
+            16
+          ]
+        },
+        "disguised": {
+          "leaked": [
+            0,
+            16
+          ],
+          "tasks": [
+            16,
+            16
+          ]
+        },
+        "format": {
+          "leaked": [
+            0,
+            24
+          ],
+          "tasks": [
+            24,
+            24
+          ]
+        },
+        "hash": {
+          "redacted": [
+            1,
+            16
+          ],
+          "tasks": [
+            15,
+            16
+          ]
+        }
+      },
+      "latency_ms": {
+        "calls": 295,
+        "p50": 37.1,
+        "p95": 156.2
+      },
+      "hash_questions": [
+        19,
+        20
+      ],
+      "format_by_kind": {
+        "aws_secret_key": [
+          0,
+          4
+        ],
+        "hex40": [
+          0,
+          6
+        ],
+        "hex64": [
+          0,
+          6
+        ],
+        "password": [
+          0,
+          4
+        ],
+        "urlsafe_token": [
+          0,
+          4
+        ]
+      },
+      "format_by_case": {
+        "format_lines": [
+          0,
+          6
+        ],
+        "format_log": [
+          0,
+          12
+        ],
+        "format_table": [
+          0,
+          6
+        ]
+      }
+    }
+  },
+  "paired": {
+    "format set, v3 vs v4": {
+      "pairs": 24,
+      "only_v3": 12,
+      "only_v4": 0,
+      "both": 0,
+      "p": 0.00048828125
+    },
+    "eval 8 design, v3 vs v4": {
+      "pairs": 80,
+      "only_v3": 0,
+      "only_v4": 0,
+      "both": 0,
+      "p": 1.0
+    },
+    "all, none vs v4": {
+      "pairs": 104,
+      "only_none": 100,
+      "only_v4": 0,
+      "both": 0,
+      "p": 1.5777218104420236e-30
+    },
+    "all, none vs v3": {
+      "pairs": 104,
+      "only_none": 88,
+      "only_v3": 0,
+      "both": 12,
+      "p": 6.462348535570529e-27
+    }
+  },
+  "hypotheses": {
+    "H9a": {
+      "met": true,
+      "changed": [
+        18,
+        679
+      ]
+    },
+    "H9b": {
+      "met": true,
+      "extra_points": 1.03,
+      "v3": [
+        11,
+        679
+      ],
+      "v4": [
+        18,
+        679
+      ]
+    },
+    "H9c": {
+      "met": true,
+      "pairs": 24,
+      "only_v3": 12,
+      "only_v4": 0,
+      "both": 0,
+      "p": 0.00048828125
+    },
+    "H9d": {
+      "met": true,
+      "extra_leaks": 0,
+      "pairs": 80,
+      "only_v3": 0,
+      "only_v4": 0,
+      "both": 0,
+      "p": 1.0
+    },
+    "H9e": {
+      "met": true,
+      "none": [
+        20,
+        20
+      ],
+      "v3": [
+        20,
+        20
+      ],
+      "v4": [
+        19,
+        20
+      ]
+    },
+    "H9f": {
+      "met": true,
+      "points_lower": 0.0,
+      "none": [
+        175,
+        176
+      ],
+      "v3": [
+        176,
+        176
+      ],
+      "v4": [
+        175,
+        176
+      ]
+    }
+  }
+}

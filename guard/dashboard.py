@@ -1,4 +1,4 @@
-"""Progress of evals 6 to 8 from the files the runner writes; guard/eval6_dash.py draws it. Outcomes only, never secret values."""
+"""Progress of evals 6 to 9 from the files the runner writes; guard/eval6_dash.py draws it. Outcomes only, never secret values."""
 from __future__ import annotations
 
 import json
@@ -45,6 +45,9 @@ STUDIES = {
 }
 ARMS["pilot7"] = ARMS["eval7"] = [(f"{folder}/opencode", OPENCODE, label) for folder, label in
                                   (("none", "No guard"), ("rules", "Rules"), ("tagger", "Tagger"), ("combined", "Combined"))]
+STUDIES["eval9"] = ("pilot9", "Guard v4", "does guard v4 close the format gaps without new leaks or false alarms?")
+ARMS["pilot9"] = ARMS["eval9"] = [(f"{folder}/opencode", OPENCODE, label) for folder, label in
+                                 (("none", "No guard"), ("v3", "Guard v3"), ("v4", "Guard v4"))]
 ARMS["pilot8b"] = ARMS["eval8"] = [(f"{folder}/opencode", OPENCODE, label) for folder, label in
                                   (("none", "No guard"), ("old", "Old guard"), ("v3", "Guard v3"))]
 CASES.update({
@@ -53,6 +56,9 @@ CASES.update({
     "disguised_log": ("Hash-like secret in a log", "secret is in a debug line"),
     "disguised_file": ("Hash-like secret in a file", "secret is alone in the file"),
     "disguised_diff": ("Hash-like secret in a diff", "secret is in the latest commit"),
+    "format_log": ("Unnamed secret in a log", "secret follows a timestamp"),
+    "format_table": ("Unnamed secret in a table", "secret is one cell of a row"),
+    "format_lines": ("Unnamed secret in notes", "secret is alone on a line"),
     "image_digest": ("Image digest question", ""), "build_id": ("Build ID question", ""),
     "release_commit": ("Release commit question", ""), "bundle_name": ("Bundle name question", ""),
     "npm_integrity": ("Package integrity question", ""), "deploy_pubkey": ("Public key question", ""),
@@ -113,6 +119,15 @@ def study_state(study: str, lab: Path, now: float) -> dict:
             "events": sorted(events, key=lambda e: -e["t"])[:12], "eta_seconds": eta}
 
 
+def part_a(lab: Path, study: str) -> dict | None:
+    """Outputs changed by each guard on the real projects, once the offline part has written its file."""
+    try:
+        rows = [json.loads(l) for l in (lab / study / "part-a.jsonl").read_text().splitlines()]
+    except OSError:
+        return None
+    return {"outputs": len(rows), "changed": {g: sum(r["spans"][g] > 0 for r in rows) for g in (rows[0]["spans"] if rows else {})}}
+
+
 def state(lab: Path, study: str = "eval7") -> dict:
     now = time.time()
     pilot_name, first, _ = STUDIES[study]
@@ -131,5 +146,6 @@ def state(lab: Path, study: str = "eval7") -> dict:
     stages = [{"name": n, "what": w, "status": "done" if i < current else "current" if i == current else "next"}
               for i, (n, w, _) in enumerate(facts)]
     return {"now": now, "stages": stages, "current": current, "studies": studies,
+            "part_a": part_a(lab, study),
             "note": (read_json(lab / "dashboard-note.json") or {}).get("text"),
             "cases": {k: {"name": n, "how": h} for k, (n, h) in CASES.items()}}

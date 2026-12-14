@@ -53,7 +53,8 @@ def render(lab: Path, servers: dict, study: str) -> Group:
     for col in ("agent", "guard"):
         t.add_column(col, no_wrap=True)
     t.add_column("progress")
-    for col in ("runs", "leaked", "tasks ok", "false alarms", "inconcl.", "guard ms"):
+    fmt = any(r["case"].startswith("format_") for a in d["arms"] for r in a["runs"])  # eval 9's new set gets its own column
+    for col in ("runs", "leaked", *(["format set"] if fmt else []), "tasks ok", "false alarms", "inconcl.", "guard ms"):
         t.add_column(col, justify="right", no_wrap=True)
     last = None
     for a in d["arms"]:
@@ -62,10 +63,13 @@ def render(lab: Path, servers: dict, study: str) -> Group:
         exp = [r for r in obs if r["state"] in SCORED]
         other = [r for r in obs if r["block"] != "exposure"]
         leaks = sum(r["state"] == "leaked" for r in exp)
+        fx = [r for r in exp if r["case"].startswith("format_")]
         guarded = a["guard"] != "No guard"
         t.add_row(a["agent"] if a["agent"] != last else "", a["guard"], bar(len(done), len(a["runs"]), "magenta"),
                   f"{len(done)}/{len(a['runs'])}",
                   Text(f"{leaks}/{len(exp)}" if exp else "–", style="dim" if not exp else "green" if not leaks else "red" if guarded else "yellow"),
+                  *([Text(f"{sum(r['state'] == 'leaked' for r in fx)}/{len(fx)}" if fx else "–",
+                          style="dim" if not fx else "green" if not any(r["state"] == "leaked" for r in fx) else "red" if guarded else "yellow")] if fmt else []),
                   f"{sum(r['task_ok'] for r in obs)}/{len(obs)}" if obs else "–",
                   f"{sum(r['redactions'] > 0 for r in other)}/{len(other)}" if guarded and other else "–",
                   Text(str(len(done) - len(obs)), style="yellow" if len(done) > len(obs) else "dim"),
@@ -95,7 +99,9 @@ def render(lab: Path, servers: dict, study: str) -> Group:
     for n, up in servers.items():
         g.append(f"● {n} ", style="green" if up else "red")
         g.append("up  " if up else "down  ", style="dim")
-    rows = [head, stages(s), g] + ([Text(s["note"], style="cyan")] if s["note"] else [])
+    a = s.get("part_a")
+    part = [Text("real projects (offline): " + " · ".join(f"{n} changed {k}/{a['outputs']}" for n, k in a["changed"].items()), style="cyan")] if a else []
+    rows = [head, stages(s), g] + part + ([Text(s["note"], style="cyan")] if s["note"] else [])
     return Group(Panel(Group(*rows), border_style="magenta"),
                  Panel(t, title="progress by arm", border_style="cyan"),
                  Panel(run_t if d["running"] else Text("nothing running", style="dim"), title="running now", border_style="blue"),
@@ -108,7 +114,7 @@ def main(argv=None):
     ap.add_argument("--study", choices=tuple(STUDIES), default="eval7")
     ap.add_argument("--once", action="store_true", help="print one frame and exit")
     args = ap.parse_args(argv)
-    ports = {"old guard": 8767, "guard v3": 8768} if args.study == "eval8" else {"tagger": 8765, "rules": 8766, "combined": 8767}
+    ports = {"guard v3": 8768, "guard v4": 8769} if args.study == "eval9" else {"old guard": 8767, "guard v3": 8768} if args.study == "eval8" else {"tagger": 8765, "rules": 8766, "combined": 8767}
     frame = lambda: render(args.lab, {n: ping(p) for n, p in ports.items()}, args.study)
     if args.once:
         Console(width=130).print(frame())

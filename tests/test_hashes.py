@@ -67,6 +67,15 @@ class Hashes(unittest.TestCase):
         self.assertEqual(seen, [["git rev-parse HEAD"], ["cat token.txt"]])
 
 
+class StderrMerge(unittest.TestCase):
+    def test_merged_stderr_is_still_a_hash_command(self):
+        self.assertEqual(command_prints("git rev-parse release-2.4 2>&1"), {"commit"})
+        self.assertEqual(command_prints("git show-ref --verify refs/heads/x 2>&1; git log -1 --format=%H x 2>&1"), {"commit"})
+        self.assertEqual(command_prints("shasum -a 256 a.txt 2>&1 | head -1"), {"sum"})
+        for c in ("git rev-parse HEAD 2>&1 >out", "git rev-parse HEAD 2>err", "git rev-parse HEAD x2>&1", "cat f 2>&1"):
+            self.assertEqual(command_prints(c), set(), c)
+
+
 class UnexplainedHex(unittest.TestCase):
     V = "0952e2c6396e16db51fb33aa2b79cb38887432e2"
 
