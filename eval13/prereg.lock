@@ -1,0 +1,19 @@
+eval13 pre-registration lock 2026-12-14T15:54:37Z, before any counted grading
+42cef37f8640b98bba0a51209fa5c832c59d78d4aeca809beeed10358e7f2369  docs/eval13-preregistration.md
+2a593ad75fc32b19e783bb537573fda2b0dd7eb4f2fc635c204a95db32f27ad8  guard/eval13.py
+d1530ed440f0262850c93f32b8ca7636f561ddd7b6a87e9fc4b92028055ff488  guard/eval5.py
+fd1826677dbb92b5036d4867c53374fc354bd99850198481520d2f13d0683cf6  guard/evaluate.py
+4bbb4b3a664fc5636a0ed272108b44b278b75c19791a17de847d54dbaee71249  leakcap/opencode.py
+b24bec8bd0d8252a06d1e2e14fd0f8de63f1df85c33ab2874df567fa75c5592c  eval10/results.json
+8220d8ee3fc3c7b9fd13a4b140e8c3a6585463ddc2d129ee8677773dbf3ca026  lab/eval13/items.jsonl
+924496074c5726261fccadd22244ea31b65c05bbf88cc2802568f754937fa669  lab/eval13/key.json
+
+Amendment 2026-12-14T16:07:34Z, made after the Claude gradings were complete and seen, and with 141 of 864 Codex gradings done:
+- The Codex subscription hit its usage limit (429, "try again at 3:45 PM") after 141 gradings. 51 further requests got no reply.
+  A request that gets no reply is not a failed grading; it is asked again when the limit resets (scripts/eval13_codex_resume.sh).
+  No Codex verdict was examined before this decision, and no grading with a verdict is repeated. guard/eval13.py is unchanged.
+- One Claude grading returned malformed JSON three times and is excluded under the plan (1 of 432 pairs).
+
+Amendment 2026-12-14T16:48:37Z: the owner paused the Codex grader at 141 of 864 gradings (18 complete pairs) because of the
+subscription usage limit. No Codex verdict has been examined. The 141 gradings are kept; the remaining 723 are not yet asked.
+Until they are, eval 13 has one complete grader and its hypotheses, which require both, are not decided.

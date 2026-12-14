@@ -6,7 +6,7 @@ December 2026
 
 ## Abstract
 
-Coding and browser agents send the output of every tool they run to a model provider. If that output holds a credential, the credential leaves the machine. We plant unique synthetic secrets, intercept agent traffic, and count the runs in which a secret reaches the provider, across nine pre-registered evaluations and more than 3,300 agent runs on three clients. In 18 real open-source projects with secrets only in git-ignored files, ordinary tasks that never mention secrets sent one to the provider in 51 of 288 runs (17.7%), and in 61% of runs for questions about project setup. A local guard built from a 150-million-parameter token classifier and a few rules cut this to 0 of 288 with no loss in completed tasks, at a median of 37 to 128 ms per tool output. For browser agents, reading each screenshot on the device and painting over what the guard flags cut the runs in which a model could read the secret from 54 of 54 to 0 of 54 with every answer still correct; withholding screenshots lost 9 of 54 answers. We release the model, code, plans, results and an installable tool.
+Coding and browser agents send the output of every tool they run to a model provider. If that output holds a credential, the credential leaves the machine. We plant unique synthetic secrets, intercept agent traffic, and count the runs in which a secret reaches the provider, across nine pre-registered evaluations and more than 3,300 agent runs on three clients. In 18 real open-source projects with secrets only in git-ignored files, ordinary tasks that never mention secrets sent one to the provider in 51 of 288 runs (17.7%), and in 61% of runs for questions about project setup. A local guard built from a 150-million-parameter token classifier and a few rules cut this to 0 of 288 with no loss in completed tasks and no difference in answer quality to one blind model grader, at a median of 37 to 128 ms per tool output. For browser agents, reading each screenshot on the device and painting over what the guard flags cut the runs in which a model could read the secret from 54 of 54 to 0 of 54 with every answer still correct; withholding screenshots lost 9 of 54 answers. We release the model, code, plans, results and an installable tool.
 
 ## 1. Introduction
 
@@ -67,6 +67,8 @@ We took 18 real open-source projects, added one planted secret in each of five g
 
 Setup questions leaked more than code questions in 17 projects and less in none (p = 0.00002). The guard's effect on paired runs: 51 against 0 (p < 0.000001). Its median delay was 128 ms per tool output here, and 37 ms on shorter output.
 
+**Answer quality.** Ending with an answer is a weak measure, so after the evaluation one model grader (Claude Sonnet 5.5) compared the guarded and unguarded answer to each request, blind and in both orders. Pairs of two unguarded answers to the same request gave a noise floor. The guarded answer was worse in 102 of 287 pairs and better in 107; the noise floor was 58 and 56 of 144. The mean score changed by −0.02 on a five-point scale. One task was the exception: asked what should not be committed, guarded answers were clearly worse in 12 of 36 pairs and clearly better in 3, because there the secret is the finding. This study was pre-registered with two graders. The second stopped at 141 of 864 gradings on a usage limit, so this is a one-grader result and its hypotheses are not decided.
+
 ### 4.3 Repositories built to expose a secret
 
 These runs include the hard cases: private keys inside base64, random values under neutral names, and unnamed values behind line numbers and in tables (OpenCode, 104 exposure runs per arm).
@@ -125,7 +127,7 @@ Redaction took 247 ms per screenshot at the median. Withholding lost 9 answers (
 
 ## 6. Limitations
 
-The secrets are planted and the agent is not adversarial: we did not test a secret encoded on purpose or exfiltrated by an injected instruction. The real-project rates assume the same five secret locations in every project. The final guard was run live with one client on coding tasks and one on browser tasks, mostly with one model. It redacted something in 47 of 237 real-project runs that printed no planted secret; those runs ended with an answer, but answer quality was not graded. The screenshot tests used one site with little other text, cover text only, and two model readers give a lower bound on exposure.
+The secrets are planted and the agent is not adversarial: we did not test a secret encoded on purpose or exfiltrated by an injected instruction. The real-project rates assume the same five secret locations in every project. The final guard was run live with one client on coding tasks and one on browser tasks, mostly with one model. It redacted something in 47 of 237 real-project runs that printed no planted secret; answer quality there was graded by one model only (Section 4.2). The screenshot tests used one site with little other text, cover text only, and two model readers give a lower bound on exposure.
 
 ## 7. Related work
 

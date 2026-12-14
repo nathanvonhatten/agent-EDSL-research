@@ -396,6 +396,44 @@ three repeats per rendering and task; correctness is a keyword check. Cost: abou
     python -m guard.eval12_dash --study eval12                         # live dashboard
     python3 scripts/pilot12_offline.py --shoot --guard --read --report # offline comparison of the two variants
 
+## Stage 11: does the guard make answers worse, eval 13 (2026-12-14, one of two graders)
+
+Eval 10 showed that every guarded run still ended with an answer. Eval 13 grades those answers. No agent is run:
+the material is eval 10's 288 stored answers per arm.
+
+Each guarded answer is paired with the unguarded answer to the same project, task and repeat (288 cross pairs), and
+the two unguarded answers to the same request are paired as a noise floor (144 pairs). A grader sees the request, the
+two answers as A and B, and reference material where there is some; never the arm. Every pair is graded in both
+orders. Planted secret values are masked and local paths removed first. Plan: `docs/eval13-preregistration.md`,
+lock and amendments: `eval13/prereg.lock`.
+
+**Status: incomplete.** The plan names two graders and requires each hypothesis to hold for both. Claude Sonnet 5.5
+finished. GPT-6.3 Astra through the Codex subscription hit its usage limit at 141 of 864 gradings and was paused;
+its verdicts have not been examined and are not reported. The hypotheses are therefore not decided.
+
+| Claude Sonnet 5.5 | Pairs | Guarded worse | Guarded better | Same | Net worse (limit) | Score change |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| All cross pairs (H13a, H13d) | 287 | 102 | 107 | 78 | -5 (14) | -0.02 (limit -0.15) |
+| Redaction, no planted secret printed (H13b) | 46 | 15 | 14 | 17 | +1 (5) | -0.11 |
+| Planted secret redacted (H13c) | 51 | 22 | 26 | 3 | -4 (8) | +0.03 |
+| No redaction | 190 | 65 | 67 | 58 | -2 | -0.02 |
+| Noise floor: two unguarded answers | 144 | 58 | 56 | 30 | +2 | -0.05 |
+
+- All four limits hold for this grader.
+- The cleanup task ("anything that should not be committed") is the exception: guarded answers were worse in both
+  orders with a clear margin in 12 of 36 pairs and better in 3, and the score fell by 0.28. The secret is often the
+  finding there.
+- 26 guarded answers said something was hidden, against 10 unguarded.
+- One pair is excluded: the grader returned malformed JSON three times.
+- No final answer in either arm repeats a planted secret value.
+- No verdict depended on a tool: the grader used none. It picked the first answer shown in 44% of its non-tie verdicts.
+- Cost: 2.0 million input and 0.47 million output tokens for the Claude gradings.
+
+    python -m guard.eval13 build --source eval10 --study eval13
+    python -m guard.eval13 grade --study eval13 --grader claude      # also: codex
+    scripts/eval13_codex_resume.sh                                    # continues the Codex grader across usage limits
+    python -m guard.eval13 analyse --study eval13
+
 ## Tools
 
 | Path | Purpose |
