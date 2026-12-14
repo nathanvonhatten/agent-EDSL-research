@@ -333,3 +333,7 @@ python3 -m guard.eval6 --lab lab
 The repeated matrix records the client versions, per-run capture status, local tool-output matches, model-bound matches, and final-reply matches. A run with missing capture or tool-output evidence is marked inconclusive. Treat the initial-prompt case as a positive control when counting tool-mediated exposures.
 
 Results go to `lab/`, which is git-ignored along with captures, canaries and the identity file. Use only test repos with fake secrets.
+
+## License
+
+Released under the [Apache License 2.0](LICENSE). The trained guard model and setup instructions are in [EDSL-model](https://github.com/nathanvonhatten/EDSL-model).
