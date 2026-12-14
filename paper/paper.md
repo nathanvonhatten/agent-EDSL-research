@@ -77,6 +77,17 @@ These runs include the hard cases: private keys inside base64, random values und
 
 Earlier comparisons showed why the guard has both a model and rules. Rules alone leaked in 16 of 64 runs and the tagger alone in 9 of 64; together they leaked in 1 of 64. Rules miss random values with neutral names, and the tagger misses keys inside base64.
 
+**An off-the-shelf scanner.** After the evaluations, we ran Gitleaks 8.30.1 with its default rules on the 412 tool outputs captured from two clients in our first pre-registered evaluation, and on 679 everyday outputs from real projects. This comparison was not pre-registered, and the final guard was built with knowledge of this set's early misses.
+
+| Guard | Secrets caught, of 80 | With neutral names, of 33 | False alarms, of 163 secret-free outputs | Real-project outputs changed, of 679 |
+| --- | ---: | ---: | ---: | ---: |
+| Gitleaks, default rules | 34 (42.5%, CI 32–53%) | 10 | 0 | 10 (1.5%) |
+| Our rules | 60 (75%) | 16 | 6 | not run |
+| First tagger, frozen before this set | 78 (97.5%) | 32 | 2 | not run |
+| Final guard | 78 (97.5%, CI 91–99%) | 31 | 2 | 18 (2.7%) |
+
+Gitleaks caught every GitHub token, Stripe key and private key. It caught none of the 10 passwords or 11 hex tokens and 1 of 9 URL-safe tokens: values with no fixed format, which a scanner built for known key shapes is not designed to find. It also missed most of our OpenAI-style keys, whose synthetic form lacks a marker that real ones carry, so that part of the gap reflects our canaries and not the scanner.
+
 ![Figure 3. Leaks with rules, the tagger, and both, on 64 exposure runs.](figures/fig3-rules-and-tagger.svg)
 
 *Figure 3. Leaks with rules, the tagger, and both, on 64 exposure runs.*
@@ -116,7 +127,7 @@ The secrets are planted and the agent is not adversarial: we did not test a secr
 
 ## 7. Related work
 
-**Secrets in code.** Meli et al. (2019) found secrets leaking in over 100,000 public GitHub repositories. Basak et al. (2023a) built a labelled benchmark of 15,084 true secrets, and found that the best scanner reached 75% precision and the best 88% recall (Basak et al., 2023b). This work targets stored code. We study a different place, the agent's outgoing request, where the text is tool output of unknown format.
+**Secrets in code.** Meli et al. (2019) found secrets leaking in over 100,000 public GitHub repositories. Basak et al. (2023a) built a labelled benchmark of 15,084 true secrets, and found that the best scanner reached 75% precision and the best 88% recall (Basak et al., 2023b). This work targets stored code. We study a different place, the agent's outgoing request, where the text is tool output of unknown format; on our tool outputs a widely used scanner caught 34 of 80 secrets (Section 4.3).
 
 **Code models and credentials.** Huang et al. (2024) showed that code completion tools can reproduce credentials memorised from training data. That concerns what comes out of a model; we measure what goes in.
 

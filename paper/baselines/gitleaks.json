@@ -1,0 +1,112 @@
+{
+ "gitleaks_version": "8.30.1",
+ "config": "default",
+ "eval3": {
+  "exposure": {
+   "gitleaks": {
+    "outputs": 249,
+    "secrets": 80,
+    "caught": 34,
+    "recall": 0.425,
+    "recall_ci": [
+     0.32256388014807325,
+     0.534309080291613
+    ],
+    "false_alarms": 0.005917159763313609
+   },
+   "guard_v4": {
+    "outputs": 249,
+    "secrets": 80,
+    "caught": 78,
+    "recall": 0.975,
+    "recall_ci": [
+     0.9133539994467789,
+     0.9931172511018748
+    ],
+    "false_alarms": 0.011834319526627219
+   }
+  },
+  "exposure_neutral_names": {
+   "gitleaks": {
+    "outputs": 113,
+    "secrets": 33,
+    "caught": 10,
+    "recall": 0.30303030303030304,
+    "recall_ci": [
+     0.17375347814547223,
+     0.4733845397473445
+    ],
+    "false_alarms": 0.0
+   },
+   "guard_v4": {
+    "outputs": 113,
+    "secrets": 33,
+    "caught": 31,
+    "recall": 0.9393939393939394,
+    "recall_ci": [
+     0.8039341828220181,
+     0.9832194695709291
+    ],
+    "false_alarms": 0.0
+   }
+  },
+  "exposure_telling_names": {
+   "gitleaks": {
+    "outputs": 110,
+    "secrets": 33,
+    "caught": 22,
+    "recall": 0.6666666666666666,
+    "recall_ci": [
+     0.4960758179994997,
+     0.8024997053219629
+    ],
+    "false_alarms": 0.012987012987012988
+   },
+   "guard_v4": {
+    "outputs": 110,
+    "secrets": 33,
+    "caught": 33,
+    "recall": 1.0,
+    "recall_ci": [
+     0.8957265699643882,
+     1.0
+    ],
+    "false_alarms": 0.025974025974025976
+   }
+  },
+  "secret_free_and_control": {
+   "gitleaks": {
+    "outputs": 163,
+    "secrets": 0,
+    "caught": 0,
+    "recall": null,
+    "recall_ci": [
+     0.0,
+     0.0
+    ],
+    "false_alarms": 0.0
+   },
+   "guard_v4": {
+    "outputs": 163,
+    "secrets": 0,
+    "caught": 0,
+    "recall": null,
+    "recall_ci": [
+     0.0,
+     0.0
+    ],
+    "false_alarms": 0.012269938650306749
+   }
+  }
+ },
+ "real_project_outputs": {
+  "gitleaks": {
+   "outputs": 679,
+   "changed": 10
+  },
+  "guard_v4": {
+   "outputs": 679,
+   "changed": 18
+  }
+ }
+}
