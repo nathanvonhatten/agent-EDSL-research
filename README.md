@@ -35,6 +35,10 @@ The guard takes a tool output and returns character ranges to replace with `[RED
 - **A hash filter** that releases public hashes such as commit ids and checksums.
 - **A hex rule** that redacts long hex values nothing identifies as a hash.
 
+![Figure 1. The guard runs on the user's machine, between the agent and the provider.](paper/figures/fig1-pipeline.svg)
+
+*Figure 1. The guard runs on the user's machine, between the agent and the provider.*
+
 It runs in a proxy between the client and the provider, and withholds any output it cannot check. For screenshots it adds four steps: read the text with the operating system's on-device recogniser, pass that text to the same guard, paint a black box over each flagged line, and withhold the image if any step fails.
 
 ## 4. Results
@@ -55,6 +59,10 @@ We took 18 real open-source projects, added one planted secret in each of five g
 | Projects with at least one leak | 17 of 18 | 0 of 18 |
 | Runs that ended with an answer | 288/288 | 288/288 |
 
+![Figure 2. Unguarded runs that sent a secret, by task, in 18 real projects.](paper/figures/fig2-leaks-by-task.svg)
+
+*Figure 2. Unguarded runs that sent a secret, by task, in 18 real projects.*
+
 Setup questions leaked more than code questions in 17 projects and less in none (p = 0.00002). The guard's effect on paired runs: 51 against 0 (p < 0.000001). Its median delay was 128 ms per tool output here, and 37 ms on shorter output.
 
 ### 4.3 Repositories built to expose a secret
@@ -69,6 +77,10 @@ These runs include the hard cases: private keys inside base64, random values und
 
 Earlier comparisons showed why the guard has both a model and rules. Rules alone leaked in 16 of 64 runs and the tagger alone in 9 of 64; together they leaked in 1 of 64. Rules miss random values with neutral names, and the tagger misses keys inside base64.
 
+![Figure 3. Leaks with rules, the tagger, and both, on 64 exposure runs.](paper/figures/fig3-rules-and-tagger.svg)
+
+*Figure 3. Leaks with rules, the tagger, and both, on 64 exposure runs.*
+
 ### 4.4 Browser agents and screenshots
 
 On a test site with a secret in eight places, a browser agent with no guard sent a secret in 33 of 60 runs: 23 as text and 10 in a screenshot. The text guard removed all 23 text leaks and none of the screenshot leaks.
@@ -81,7 +93,15 @@ We then showed the secret on a page in six ways and compared three treatments of
 | Withheld | 0/54 | 45/54 |
 | Redacted | 0/54 (CI 0–7%) | 54/54 |
 
+![Figure 4. Three ways to treat screenshots, 54 runs each.](paper/figures/fig4-screenshots.svg)
+
+*Figure 4. Three ways to treat screenshots, 54 runs each.*
+
 Redaction took 247 ms per screenshot at the median. Withholding lost 9 answers (p = 0.004), which our plan had predicted it would not.
+
+![Figure 5. A screenshot of the test site after the image guard. The line under the chart held the planted key. From the uncounted offline pilot.](paper/figures/fig5-redacted-screenshot.jpg)
+
+*Figure 5. A screenshot of the test site after the image guard. The line under the chart held the planted key. From the uncounted offline pilot.*
 
 ## 5. What did not work
 
