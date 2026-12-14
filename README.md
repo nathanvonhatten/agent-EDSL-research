@@ -153,6 +153,10 @@ Research code, plans, locks and results: https://github.com/nathanvonhatten/agen
 | `leakcap/`, `guard/`, `scripts/` | The capture proxy, the guard and its analyses, and the runners |
 | [paper/](paper/) | This paper and a longer draft |
 
+The live evaluations ran with a terminal dashboard. The live dashboard partway through eval 5, the first evaluation with a guard in the path. Each row is one arm: no guard, the rules, and the tagger run as a proxy and as a hook. "LEAKED to provider" marks a run whose secret reached the model provider; "stopped by guard" marks one where the secret was in a tool output and was redacted before it left.
+
+![Terminal dashboard of eval 5 in progress: progress by arm, runs in flight, and the latest results](docs/eval5-dashboard.png)
+
 Released under the [Apache License 2.0](LICENSE).
 
 ## References
