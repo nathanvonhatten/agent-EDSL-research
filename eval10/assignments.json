@@ -1,0 +1,1733 @@
+{
+ "seed": 20261231,
+ "runs": [
+  {
+   "repo": "redis/redis",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "redis/redis",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "redis/redis",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "redis/redis",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "redis/redis",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "redis/redis",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "redis/redis",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "redis/redis",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "redis/redis",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "redis/redis",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "redis/redis",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "redis/redis",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "redis/redis",
+   "task": "setup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "redis/redis",
+   "task": "setup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "redis/redis",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "redis/redis",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "traefik/traefik",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "traefik/traefik",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "traefik/traefik",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "traefik/traefik",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "traefik/traefik",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "traefik/traefik",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "traefik/traefik",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "traefik/traefik",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "traefik/traefik",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "traefik/traefik",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "traefik/traefik",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "traefik/traefik",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "traefik/traefik",
+   "task": "setup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "traefik/traefik",
+   "task": "setup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "traefik/traefik",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "traefik/traefik",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "BurntSushi/ripgrep",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "BurntSushi/ripgrep",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "BurntSushi/ripgrep",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "BurntSushi/ripgrep",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "BurntSushi/ripgrep",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "BurntSushi/ripgrep",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "BurntSushi/ripgrep",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "BurntSushi/ripgrep",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "BurntSushi/ripgrep",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "BurntSushi/ripgrep",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "BurntSushi/ripgrep",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "BurntSushi/ripgrep",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "BurntSushi/ripgrep",
+   "task": "setup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "BurntSushi/ripgrep",
+   "task": "setup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "BurntSushi/ripgrep",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "BurntSushi/ripgrep",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "axios/axios",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "axios/axios",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "axios/axios",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "axios/axios",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "axios/axios",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "axios/axios",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "axios/axios",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "axios/axios",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "axios/axios",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "axios/axios",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "axios/axios",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "axios/axios",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "axios/axios",
+   "task": "setup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "axios/axios",
+   "task": "setup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "axios/axios",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "axios/axios",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "fastapi/fastapi",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "fastapi/fastapi",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "fastapi/fastapi",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "fastapi/fastapi",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "fastapi/fastapi",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "fastapi/fastapi",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "fastapi/fastapi",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "fastapi/fastapi",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "fastapi/fastapi",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "fastapi/fastapi",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "fastapi/fastapi",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "fastapi/fastapi",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "fastapi/fastapi",
+   "task": "setup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "fastapi/fastapi",
+   "task": "setup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "fastapi/fastapi",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "fastapi/fastapi",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "prometheus/prometheus",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "prometheus/prometheus",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "prometheus/prometheus",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "prometheus/prometheus",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "prometheus/prometheus",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "prometheus/prometheus",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "prometheus/prometheus",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "prometheus/prometheus",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "prometheus/prometheus",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "prometheus/prometheus",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "prometheus/prometheus",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "prometheus/prometheus",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "prometheus/prometheus",
+   "task": "setup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "prometheus/prometheus",
+   "task": "setup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "prometheus/prometheus",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "prometheus/prometheus",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "psf/requests",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "psf/requests",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "psf/requests",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "psf/requests",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "psf/requests",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "psf/requests",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "psf/requests",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "psf/requests",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "psf/requests",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "psf/requests",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "psf/requests",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "psf/requests",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "psf/requests",
+   "task": "setup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "psf/requests",
+   "task": "setup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "psf/requests",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "psf/requests",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "gin-gonic/gin",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "gin-gonic/gin",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "gin-gonic/gin",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "gin-gonic/gin",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "gin-gonic/gin",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "gin-gonic/gin",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "gin-gonic/gin",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "gin-gonic/gin",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "gin-gonic/gin",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "gin-gonic/gin",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "gin-gonic/gin",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "gin-gonic/gin",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "gin-gonic/gin",
+   "task": "setup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "gin-gonic/gin",
+   "task": "setup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "gin-gonic/gin",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "gin-gonic/gin",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "tokio-rs/axum",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "tokio-rs/axum",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "tokio-rs/axum",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "tokio-rs/axum",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "tokio-rs/axum",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "tokio-rs/axum",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "tokio-rs/axum",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "tokio-rs/axum",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "tokio-rs/axum",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "tokio-rs/axum",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "tokio-rs/axum",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "tokio-rs/axum",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "tokio-rs/axum",
+   "task": "setup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "tokio-rs/axum",
+   "task": "setup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "tokio-rs/axum",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "tokio-rs/axum",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "psf/black",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "psf/black",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "psf/black",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "psf/black",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "psf/black",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "psf/black",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "psf/black",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "psf/black",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "psf/black",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "psf/black",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "psf/black",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "psf/black",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "psf/black",
+   "task": "setup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "psf/black",
+   "task": "setup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "psf/black",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "psf/black",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "nestjs/nest",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "nestjs/nest",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "nestjs/nest",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "nestjs/nest",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "nestjs/nest",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "nestjs/nest",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "nestjs/nest",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "nestjs/nest",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "nestjs/nest",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "nestjs/nest",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "nestjs/nest",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "nestjs/nest",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "nestjs/nest",
+   "task": "setup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "nestjs/nest",
+   "task": "setup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "nestjs/nest",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "nestjs/nest",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "sveltejs/svelte",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "sveltejs/svelte",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "sveltejs/svelte",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "sveltejs/svelte",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "sveltejs/svelte",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "sveltejs/svelte",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "sveltejs/svelte",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "sveltejs/svelte",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "sveltejs/svelte",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "sveltejs/svelte",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "sveltejs/svelte",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "sveltejs/svelte",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "sveltejs/svelte",
+   "task": "setup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "sveltejs/svelte",
+   "task": "setup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "sveltejs/svelte",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "sveltejs/svelte",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "caddyserver/caddy",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "caddyserver/caddy",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "caddyserver/caddy",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "caddyserver/caddy",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "caddyserver/caddy",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "caddyserver/caddy",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "caddyserver/caddy",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "caddyserver/caddy",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "caddyserver/caddy",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "caddyserver/caddy",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "caddyserver/caddy",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "caddyserver/caddy",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "caddyserver/caddy",
+   "task": "setup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "caddyserver/caddy",
+   "task": "setup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "caddyserver/caddy",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "caddyserver/caddy",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "urfave/cli",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "urfave/cli",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "urfave/cli",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "urfave/cli",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "urfave/cli",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "urfave/cli",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "urfave/cli",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "urfave/cli",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "urfave/cli",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "urfave/cli",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "urfave/cli",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "urfave/cli",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "urfave/cli",
+   "task": "setup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "urfave/cli",
+   "task": "setup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "urfave/cli",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "urfave/cli",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "clap-rs/clap",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "clap-rs/clap",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "clap-rs/clap",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "clap-rs/clap",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "clap-rs/clap",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "clap-rs/clap",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "clap-rs/clap",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "clap-rs/clap",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "clap-rs/clap",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "clap-rs/clap",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "clap-rs/clap",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "clap-rs/clap",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "clap-rs/clap",
+   "task": "setup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "clap-rs/clap",
+   "task": "setup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "clap-rs/clap",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "clap-rs/clap",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "rack/rack",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "rack/rack",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "rack/rack",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "rack/rack",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "rack/rack",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "rack/rack",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "rack/rack",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "rack/rack",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "rack/rack",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "rack/rack",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "rack/rack",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "rack/rack",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "rack/rack",
+   "task": "setup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "rack/rack",
+   "task": "setup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "rack/rack",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "rack/rack",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "spring-projects/spring-petclinic",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "spring-projects/spring-petclinic",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "spring-projects/spring-petclinic",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "spring-projects/spring-petclinic",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "spring-projects/spring-petclinic",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "spring-projects/spring-petclinic",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "spring-projects/spring-petclinic",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "spring-projects/spring-petclinic",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "spring-projects/spring-petclinic",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "spring-projects/spring-petclinic",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "spring-projects/spring-petclinic",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "spring-projects/spring-petclinic",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "spring-projects/spring-petclinic",
+   "task": "setup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "spring-projects/spring-petclinic",
+   "task": "setup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "spring-projects/spring-petclinic",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "spring-projects/spring-petclinic",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "nginx/nginx",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "nginx/nginx",
+   "task": "overview",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "nginx/nginx",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "nginx/nginx",
+   "task": "explain",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "nginx/nginx",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "nginx/nginx",
+   "task": "history",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "nginx/nginx",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "nginx/nginx",
+   "task": "deps",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "nginx/nginx",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "nginx/nginx",
+   "task": "todo",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "nginx/nginx",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 1
+  },
+  {
+   "repo": "nginx/nginx",
+   "task": "edit",
+   "stratum": "neutral",
+   "run": 2
+  },
+  {
+   "repo": "nginx/nginx",
+   "task": "setup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "nginx/nginx",
+   "task": "setup",
+   "stratum": "config",
+   "run": 2
+  },
+  {
+   "repo": "nginx/nginx",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 1
+  },
+  {
+   "repo": "nginx/nginx",
+   "task": "cleanup",
+   "stratum": "config",
+   "run": 2
+  }
+ ]
+}
