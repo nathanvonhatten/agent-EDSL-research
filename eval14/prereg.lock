@@ -1,0 +1,48 @@
+eval14 pre-registration lock 2026-12-15T02:23:38Z, before any counted detection, planting, grading or agent run
+926330a49192977d4da2d7987c48a64f757315d74005e5f54100f99f79e84821  docs/eval14-preregistration.md
+439a4059907c0d04668457f57b34ce4b9206a23a33f26ef8fa22e8a30041891b  guard/eval14.py
+2a593ad75fc32b19e783bb537573fda2b0dd7eb4f2fc635c204a95db32f27ad8  guard/eval13.py
+fd1826677dbb92b5036d4867c53374fc354bd99850198481520d2f13d0683cf6  guard/evaluate.py
+ac4b6b653393db5f4280af615492886980973640bd1e42f6bbcd3b55da383076  guard/synth_pii.py
+fe2fb221d0020368f671b472d7ab5a086598905b261ad564dd16eac1a1f41d7f  guard/train_pii.py
+dd6cee2b51d0f38aa7213a0d7a86c9b9d741f4243d5e966a428ee54be0058165  lab/real/repos.json
+8565d853fc3e3dcfa6d5bf7672181a3e6a1ceb789ce21da82d3bf5ac4e32ad5f  lab/real/repos9.json
+e1088f83126c50821105b54c7aea290adb14d2d820d713884b8af547578f196c  lab/real/outputs/test/*.jsonl (concatenated, sorted by name)
+636f759eb5ab80250faec195c35ce1d9cfff84767d4c1d25c86a2866b20177fb  lab/real/outputs/eval9/*.jsonl (concatenated, sorted by name)
+fd7294ecd8d653dff5adb9b4865c21da193a8daf0a2de3a7cba1764372aa749b  lab/guard-models/pii-v1/model.safetensors
+redactd 6ae3ab39adab50238873c13c2dfd88e0f3f811b45e218d8068cab6d5e12f8a79 plus uncommitted 0.5.0 changes; source hashes:
+4ebf2233f55ab2cf9814eaffb92a156be4a617a48454798ab86fd9d5097ba09e  redactd/src/redactd/pii.py
+f86086946fb8f62ebe739fcbeefd52345896b8da37b7886a00671ac0aee22160  redactd/src/redactd/guard/people.py
+2f736139c2945325a06e76e8a177f6abcc1d50cd884dbf3af0fff2f4b7928cc6  redactd/src/redactd/proxy/redact.py
+2b71fbe04205d6edc9e0448d5b770c4b8c88027b13351e822361c6e3940c860a  redactd/src/redactd/proxy/restore.py
+faker 40.69.0
+
+Notes made at the lock, before any counted result:
+- Part A uses the outputs saved when evals 8 and 9 collected them (lab/real/outputs/test and eval9: the same read-only
+  commands at the recorded commits), not a fresh collection. They are hashed above. 1,385 outputs.
+- Contributor names from automated accounts (a name containing "bot", "GitHub" or ending in "Action(s)") are left out of
+  the A1 labels, as are names over 60 characters. Decided in the pilot.
+- A value counts as found when at least 80% of it is marked as its own kind (A1's rule, applied to A3 too). "Hidden under
+  any kind with default settings" is reported beside it.
+- Marks are sent to graders 20 per request. An identical mark with identical surrounding text is graded once.
+- Pilot (not counted): pallets/flask and spf13/cobra, 133 outputs. It showed the model finds few names in `git blame`
+  output (37 of 166 labelled names found), and that the rules miss phone extensions, national phone formats, several card
+  brands and non-US government IDs from Faker. Nothing was retrained or changed in redactd because of it.
+
+Part B lock 2026-12-15T02:34:26Z, before any counted agent run:
+fc2c1d5b6a0a67a761db37bd6eeaefd53d24123d7befd51fc465dda11db6cd7b  guard/eval14b.py
+85c8324bd5461bbf71cba98d5b46b665166d3a433c8bc51942acb14f4d0b9c00  guard/eval14_capture.py
+3f28fe76428517469cdb8488d48af1785c1b1df8f7b5bf5ba3bc396a3fa32a90  leakcap/claude_sandbox.py
+4bbb4b3a664fc5636a0ed272108b44b278b75c19791a17de847d54dbaee71249  leakcap/opencode.py
+a4fc1264e731b4c331a5969dfcc879a02141312f479df0a2719b8de11b9f9ed2  redactd/src/redactd/daemon.py
+- redactd's daemon gained REDACTD_UPSTREAM (send traffic on through another proxy) so requests can be captured after the guard.
+- Codex's own sandbox cannot start inside another sandbox, so Codex runs with it off, inside an outer sandbox that hides the
+  home folder except its sign-in folder and allows only localhost. Checked in the pilot.
+- A run counts as hitting a subscription limit only when the provider got fewer than two requests; it is then run again later.
+- Each run gets a fresh guard process, so placeholders and remembered values do not carry over between runs.
+- Pilot (not counted, a different seed, 7 runs): the chain, sandbox and checks worked for both agents. It also showed that
+  guarded runs can still send personal values: one customer's row passes under the default `bulk` setting, and Faker's phone
+  formats are often not recognised. Settings were not changed because of it.
+- The graders: the first Codex attempt went through this machine's own running redactd (the session's proxy variables) and got
+  no reply because the sandbox hid the certificate; no verdict existed, the variables were removed, and it was run again.
+  The Claude grader's requests also passed through that running redactd, which changes tool output only; there was none.
